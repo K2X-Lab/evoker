@@ -1,8 +1,8 @@
 # Publishing Evoker
 
-Version 1.0.0 is published under `latest` for both packages, including the six motion components. Registry tags, archive checksums and fresh React 18 and React 19 consumers passed verification on December 12, 2026. The existing 0.1.0-beta.1 releases remain available under `beta`.
+Version 1.1.0 is published under `latest` for both packages, including component motion profiles, editable slots, Motion Studio and the curated front page. Registry tags, archive checksums and fresh React 18 and React 19 consumers passed verification on December 12, 2026. The existing 0.1.0-beta.1 releases remain available under `beta`.
 
-Version 1.1.0 is the next prepared release, adding component motion profiles, editable slots, Motion Studio and a curated front page. The commands below publish its tested archives. Do not overwrite a published version.
+The commands below record this release procedure. For the next release, choose an unused version and update every archive path. Do not overwrite 1.1.0.
 
 ## Prepare
 

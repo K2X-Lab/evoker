@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 export async function runMotionStudioChecks({ evaluate, waitFor, route }) {
   await route('motion-studio?component=button');
   await waitFor(() => evaluate(`!!document.querySelector('.motion-studio textarea')`), 'lazy motion editor');
+  assert.equal(await evaluate(`[...document.querySelectorAll('.doc-toc nav a')].every(link => document.getElementById(new URLSearchParams(link.hash.split('?')[1]).get('section')))`), true, 'Studio section links target real editor regions');
   assert.equal(await evaluate(`document.querySelectorAll('.studio-preview button').length > 0 && !document.querySelector('.studio-controls select')`), true, 'Studio uses a real Button preview and Evoker selectors');
   const edit = async text => {
     await evaluate(`(() => { const input = document.querySelector('[aria-label="Editable motion JSON"]'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, ${JSON.stringify(text)}); input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
