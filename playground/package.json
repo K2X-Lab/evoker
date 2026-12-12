@@ -1,6 +1,6 @@
 {
   "name": "@k2x/evoker-playground",
-  "version": "1.1.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@k2x/evoker": "^1.1.0",
-    "@k2x/evoker-core": "^1.1.0",
+    "@k2x/evoker": "^1.5.0",
+    "@k2x/evoker-core": "^1.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

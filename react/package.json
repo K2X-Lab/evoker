@@ -1,6 +1,6 @@
 {
   "name": "@k2x/evoker",
-  "version": "1.1.0",
+  "version": "1.5.0",
   "description": "Angular React component toolkit powered by the Evoker motion core",
   "type": "module",
   "main": "./dist/index.js",
@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@k2x/evoker-core": "^1.1.0"
+    "@k2x/evoker-core": "^1.5.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",

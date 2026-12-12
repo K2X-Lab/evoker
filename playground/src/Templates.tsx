@@ -18,7 +18,7 @@ export default function Templates() {
     <p>Browse December 18–19, 2026 for sample bookings. Add, edit or delete sessions. The planner checks for duplicate start times.</p>
     <a className="edit-motion-link" href="#/templates/planner">Open planner ↗</a>
     <h2 id="source" tabIndex={-1}>Source files</h2>
-    <p>Use the workspace build with React 18 or 19. Copy one template and both shared files, Studio.tsx and studio.css, into the same folder. Import @k2x/evoker/styles.css once in your app and render the template’s default export.</p>
+    <p>Use Evoker 1.5 with React 18 or 19. Copy one template and both shared files, Studio.tsx and studio.css, into the same folder. Import @k2x/evoker/styles.css once in your app and render the template’s default export.</p>
     <Tabs.Root defaultValue="Dashboard.tsx">
       <Tabs.List aria-label="Template files">{Object.keys(files).map(file => <Tabs.Trigger key={file} value={file}>{file}</Tabs.Trigger>)}</Tabs.List>
       {Object.entries(files).map(([file, code]) => <Tabs.Content key={file} value={file}>

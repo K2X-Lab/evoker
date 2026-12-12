@@ -53,7 +53,7 @@ function Catalog() {
   const focusArea = (event: MouseEvent<HTMLElement>) => { const target = event.target as HTMLElement; if (target.closest('button,a,input,textarea,select,pre,[contenteditable]') || window.getSelection()?.isCollapsed === false) return; firstControl(target.closest<HTMLElement>('[data-playground-area]'))?.focus({ preventScroll: true }); };
   return <EvokerProvider reducedMotion={reduced ? true : 'system'}><div className="catalog curated-catalog">
     <a className="skip" href="#components">Skip to showcase</a>
-    <header className="site-header"><BrandLink /><nav aria-label="Main"><a href="#components">Showcase</a><a href="#motion">Motion</a><a href="#/docs">Docs ↗</a><a href="https://github.com/K2X-Lab/evoker" target="_blank" rel="noopener noreferrer">View source ↗</a></nav><span className="release">REACT / 1.1</span></header>
+    <header className="site-header"><BrandLink /><nav aria-label="Main"><a href="#components">Showcase</a><a href="#motion">Motion</a><a href="#/docs">Docs ↗</a><a href="https://github.com/K2X-Lab/evoker" target="_blank" rel="noopener noreferrer">View source ↗</a></nav><span className="release">REACT / 1.5</span></header>
     <main ref={canvas} className="playground-canvas" aria-label="Interactive playground" onKeyDown={keyboard} onClick={focusArea}>
       <div className="canvas-guide"><strong>Evoker Blocks &amp; Motion</strong><span>Arrows navigate menus · Enter selects · Esc goes back</span></div>
       <section className="hero" data-playground-area="hero" aria-labelledby="hero-title">

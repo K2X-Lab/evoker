@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/K2X-Lab/evoker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/K2X-Lab/evoker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1269cc)](LICENSE)
-![Stable 1.1](https://img.shields.io/badge/status-stable_1.1-51eefc?labelColor=303030)
+![npm version](https://img.shields.io/npm/v/%40k2x%2Fevoker/latest?label=latest&color=51eefc&labelColor=303030)
 [![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
 [![React 18+](https://img.shields.io/badge/React-18%2B-61dafb?logo=react&logoColor=303030)](react/package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)](tsconfig.base.json)
@@ -26,7 +26,7 @@ An **angular React component library** with original geometry and an engine-inde
 
 - **Everyday UI:** buttons, inputs, fields, checkboxes, switches, sliders, selects, dialogs, tabs, cards, tooltips and dropdown menus. Base UI owns complex form, focus and overlay behavior.
 - **Expressive blocks:** optional compositions, including party panels, quest briefs, dialogue, message logs, comparisons, result summaries, cut-ins and code blocks.
-- **In development for 1.4** — [Calendar, CommandPalette, RadialMenu, RankNotification, AnimatedCounter and RippleBackground](docs/EXPANDED_COMPONENTS.md#schedule-actions-and-feedback) are available in the workspace build.
+- **New blocks** — [Calendar, CommandPalette, RadialMenu, RankNotification, AnimatedCounter and RippleBackground](docs/EXPANDED_COMPONENTS.md#schedule-actions-and-feedback) are available from the root and `/blocks` exports.
 - **Editable component motion:** typed poses, transitions, semantic states, provider profiles and internal slot overrides. Existing defaults remain intact. See the [motion guide](docs/MOTION.md).
 - **Independent motion:** DOM-free timelines, sequences, playback, interruptions and input helpers in `@k2x/evoker-core`, with zero runtime dependencies.
 - **A theme you can own:** light/dark appearance, density, semantic color tokens and theme inheritance through portals. No Tailwind setup is needed.
@@ -57,7 +57,7 @@ The catalog also includes Accordion, Collapsible, RadioGroup, Combobox, Popover,
 
 ## Use Evoker in your application
 
-**Stable 1.1:** [`@k2x/evoker`](https://www.npmjs.com/package/@k2x/evoker) and [`@k2x/evoker-core`](https://www.npmjs.com/package/@k2x/evoker-core) are published as `1.1.0` under `latest`. Archive checksums and fresh React 18 and React 19 consumer installs were verified on December 12, 2026. The existing `beta` tags remain unchanged.
+Evoker 1.5 pairs [`@k2x/evoker`](https://www.npmjs.com/package/@k2x/evoker) with [`@k2x/evoker-core`](https://www.npmjs.com/package/@k2x/evoker-core). Install the React package to get both.
 
 In an existing React 18 or 19 application:
 
@@ -70,7 +70,7 @@ npm installs the matching `@k2x/evoker-core` and Base UI dependencies automatica
 For a reproducible installation:
 
 ```sh
-npm install @k2x/evoker@1.1.0
+npm install @k2x/evoker@1.5.0
 ```
 
 For local development, build and install the tested archives:
@@ -80,8 +80,8 @@ For local development, build and install the tested archives:
 npm run package
 
 # In your React application; replace the path
-npm install /path/to/evoker/artifacts/npm/k2x-evoker-core-1.1.0.tgz \
-  /path/to/evoker/artifacts/npm/k2x-evoker-1.1.0.tgz
+npm install /path/to/evoker/artifacts/npm/k2x-evoker-core-1.5.0.tgz \
+  /path/to/evoker/artifacts/npm/k2x-evoker-1.5.0.tgz
 ```
 
 Packages include ESM, TypeScript declarations, styles, installation instructions and the MIT license. Import the stylesheet once in your application entry or root layout.
