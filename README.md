@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/K2X-Lab/evoker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/K2X-Lab/evoker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1269cc)](LICENSE)
-![1.0 release candidate](https://img.shields.io/badge/status-1.0_candidate-51eefc?labelColor=303030)
+![Stable 1.0](https://img.shields.io/badge/status-stable_1.0-51eefc?labelColor=303030)
 [![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
 [![React 18+](https://img.shields.io/badge/React-18%2B-61dafb?logo=react&logoColor=303030)](react/package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)](tsconfig.base.json)
@@ -54,7 +54,7 @@ The catalog also includes Accordion, Collapsible, RadioGroup, Combobox, Popover,
 
 ## Use Evoker in your application
 
-**1.0 release candidate:** stable archives are verified locally; npm publication is pending. The published beta remains available while the stable release completes verification.
+**Stable 1.0:** [`@k2x/evoker`](https://www.npmjs.com/package/@k2x/evoker) and [`@k2x/evoker-core`](https://www.npmjs.com/package/@k2x/evoker-core) are published as `1.0.0` under `latest`. Archive checksums and fresh React 18 and React 19 consumer installs were verified on December 12, 2026. The existing `beta` tags remain unchanged.
 
 In an existing React 18 or 19 application:
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 — unreleased
+## 1.0.0 — 2026-12-12
 
 - Add Motion, Presence, Stagger, Reveal, MotionText and CountUp using the existing motion engine.
 - Add the `@k2x/evoker/motion` entrypoint and typed motion contracts.
