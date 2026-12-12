@@ -1,3 +1,4 @@
+import { catalogContrast } from './catalog-contrast.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -172,23 +173,98 @@ try {
   await runEssentialsBrowserChecks({ send, evaluate, waitFor, key, route });
   await runMotionBrowserChecks({ send, evaluate, waitFor, key, route });
   await runMotionStudioChecks({ evaluate, waitFor, route });
+  await route('theming');
+  const palettes = {};
+  const exportCss = () => evaluate(`document.querySelector('.doc-content pre code').textContent`);
+  for (const preset of ['Reload', 'Midnight', 'Dark Hour', 'Crimson', 'Monochrome']) {
+    await click(preset);
+    palettes[preset] = await exportCss();
+  }
+  assert.equal(new Set(Object.values(palettes)).size, 5);
+  for (const color of ['#ffffff', '#000000', '#777777']) {
+    await evaluate(`(() => {
+      for (const input of document.querySelectorAll('.theme-fields input[type=color]')) {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '${color}');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    })()`);
+    await waitFor(() => evaluate(`document.querySelector('.theme-sample + [role=status]').textContent.includes('Low contrast')`), 'matching colors trigger fallback');
+    palettes[color] = await exportCss();
+    assert.ok(palettes[color].includes('--evoker-background: ' + color + ';'));
+    assert.ok(palettes[color].includes('--evoker-blue: ' + color + ';'));
+  }
+  assert.ok(palettes['#777777'].includes('--evoker-highlight-mix: 0%;'), 'unsafe code tint removed');
+  assert.ok(palettes.Reload.includes('--evoker-highlight-mix: 12%;'), 'safe code tint retained');
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.theme-sample')).backgroundColor`), 'rgb(119, 119, 119)');
+  await evaluate(`document.querySelector('[aria-label="Reminder"]').focus()`);
+  await key('Enter', 'Enter', 13);
+  await waitFor(() => evaluate(`!!document.querySelector('.evoker-select-item[data-highlighted]')`), 'custom popup highlight');
+  assert.equal(await evaluate(`(() => {
+    const item = document.querySelector('.evoker-select-item[data-highlighted]');
+    const popup = item.closest('.evoker-select-content');
+    return !!popup.closest('.evoker-custom.evoker-portal-theme') &&
+      getComputedStyle(popup).backgroundColor === 'rgb(119, 119, 119)' &&
+      getComputedStyle(item).backgroundColor === 'rgb(0, 0, 0)' &&
+      getComputedStyle(item).color === 'rgb(255, 255, 255)';
+  })()`), true, 'portal inherits the edited surface and readable highlight');
+  await key('Escape', 'Escape', 27);
+  await waitFor(() => evaluate(`document.activeElement.getAttribute('aria-label') === 'Reminder'`), 'custom portal restores focus');
   for (const id of catalogIds) {
     await route(id);
+    if (id === 'quest-brief') await evaluate(`document.querySelector('.doc-preview .evoker-quest input').click()`);
+    const contrast = await evaluate(`(${catalogContrast})(${JSON.stringify(palettes)})`);
+    assert.deepEqual(contrast, [], `${id} preview contrast: ${contrast.join(', ')}`);
     assert.equal(await evaluate(`!!document.querySelector('.doc-api') && !document.querySelector('.catalog')`), true, `documentation covers playground component ${id}`);
     assert.equal(await evaluate(`[...document.querySelectorAll('.doc-content pre')].every(pre => pre.closest('.evoker-code-block'))`), true, `all ${id} documentation snippets use CodeBlock`);
     assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, `mobile block documentation ${id} overflow`);
   }
+  console.log(`Contrast passed for solid text surfaces across ${catalogIds.length} catalog routes in light, dark and ${Object.keys(palettes).length} exported themes.`);
   for (const id of ['installation', 'input', 'textarea', 'field', 'checkbox', 'switch', 'select', 'slider', 'dialog', 'tabs', 'card', 'badge', 'tooltip', 'dropdown-menu', 'theming', 'button']) await route(id);
   await route('installation');
   assert.equal(await evaluate(`[...document.querySelectorAll('.doc-content code')].some(code => code.textContent.includes('npm install @k2x/evoker'))`), true, 'installation documents the stable npm command');
   assert.equal(await evaluate(`document.querySelector('#local-archives')?.textContent`), 'Build local archives', 'installation retains the contributor archive alternative');
   await route('theming');
+  await click('Crimson');
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.theme-sample .evoker-panel-plane')).backgroundColor`), 'rgb(214, 21, 56)', 'palette reaches real Panel');
+  assert.equal(await evaluate(`document.querySelector('.doc-content pre code').textContent.includes('--evoker-blue: #d61538')`), true, 'export uses selected primary');
+  await chooseOption('Selection', 1);
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.theme-sample [role="tab"][aria-selected="true"]')).backgroundColor`), 'rgba(0, 0, 0, 0)', 'underline removes the active fill');
+  await click('Tomorrow');
+  await waitFor(() => evaluate(`document.querySelector('.theme-sample').textContent.includes('Opening night')`), 'second schedule panel');
+  await evaluate(`document.querySelector('.theme-fields input[type="range"]').focus()`);
+  await key('End', 'End', 35);
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.theme-sample .evoker-panel')).getPropertyValue('--evoker-cut').trim()`), '56px');
+  assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, 'theme editor fits mobile');
+  await key('Tab', 'Tab', 9);
+  assert.equal(await evaluate(`document.activeElement === document.querySelectorAll('.theme-fields input[type="range"]')[1]`), true, 'duration follows panel cut');
+  await key('End', 'End', 35);
+  assert.ok((await exportCss()).includes('--evoker-motion: 800ms;'));
+  await key('Tab', 'Tab', 9);
+  assert.equal(await evaluate(`document.activeElement.textContent`), 'Reset theme');
+  await key('Enter', 'Enter', 13);
+  assert.equal(await evaluate(`document.querySelector('.theme-presets [aria-pressed="true"]').textContent`), 'Reload');
+  assert.equal(await exportCss(), palettes.Reload, 'keyboard reset restores the complete preset');
+  await chooseOption('Documentation motion', 1);
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.theme-sample')).getPropertyValue('--evoker-motion').trim()`), '0ms');
   await chooseOption('Documentation motion', 2);
   assert.equal(await evaluate(`document.querySelector('.doc-app').dataset.reducedMotion`), 'false', 'documentation motion uses the shared styled selector');
   await route('button');
+  await evaluate(`document.querySelector('.doc-preview button').focus()`);
+  await key('Tab', 'Tab', 9);
+  assert.equal(await evaluate(`(() => {
+    const button = document.activeElement;
+    const style = getComputedStyle(button);
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--evoker-focus)';
+    button.after(probe);
+    const focus = getComputedStyle(probe).color;
+    probe.remove();
+    return button.matches('.doc-preview button:focus-visible') && style.outlineStyle === 'solid' && style.outlineColor === focus;
+  })()`), true, 'keyboard focus uses the theme ring independently of button text');
   await click('Save changes');
   await waitFor(() => evaluate(`document.querySelector('.doc-preview output')?.textContent === 'Saved 1 times'`), 'button documentation example');
   assert.equal(await evaluate(`document.querySelector('.doc-preview [aria-busy="true"]').disabled`), true, 'loading button disabled');
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.doc-preview [aria-busy="true"]')).cursor`), 'not-allowed', 'disabled action has a distinct pointer state');
   await route('input');
   await evaluate(`(() => { const input = document.querySelector('.doc-preview input[name="email"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'reader@example.com'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await click('Create account');

@@ -6,7 +6,7 @@ a { color: inherit; }
 .catalog :where(main, section, header, footer, nav, aside) { min-width: 0; }
 button, select, input { font: inherit; }
 button, a, select, input { -webkit-tap-highlight-color: transparent; }
-a:focus-visible, input:focus-visible, select:focus-visible, .component-index button:focus-visible, .cursor-demo button:focus-visible { outline: 3px solid var(--evoker-cyan); outline-offset: 5px; }
+a:focus-visible, input:focus-visible, select:focus-visible, .component-index button:focus-visible, .cursor-demo button:focus-visible { outline: 3px solid var(--evoker-focus); outline-offset: 5px; }
 .skip { position: fixed; left: 20px; top: -80px; padding: 16px; background: var(--evoker-white); color: var(--evoker-ink); z-index: 10; }
 .skip:focus { top: 10px; }
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px clamp(12px, 4.5vw, 72px); flex-wrap: wrap; border-bottom: 1px solid var(--evoker-sky); }
@@ -76,7 +76,7 @@ a:focus-visible, input:focus-visible, select:focus-visible, .component-index but
 input[type='range'] { width: 100%; accent-color: var(--evoker-cyan); cursor: pointer; min-height: 24px; }
 .hint-stack { display: grid; gap: 18px; }
 .cursor-demo { position: relative; isolation: isolate; display: grid; grid-template-rows: 48px 48px; }
-.cursor-demo button { color: var(--evoker-white); text-align: left; background: transparent; border: 0; padding: 6px 18px; font-weight: 800; font-style: italic; cursor: pointer; }
+.cursor-demo button { color: inherit; text-align: left; background: transparent; border: 0; padding: 6px 18px; font-weight: 800; font-style: italic; cursor: pointer; }
 .cursor-demo button[aria-pressed='true'] { color: var(--evoker-ink); }
 .motion-section { background: var(--evoker-blue); }
 .motion-layout { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); }

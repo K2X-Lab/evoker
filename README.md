@@ -111,6 +111,8 @@ Root imports remain available. Smaller entries include `/button`, `/theme`, `/co
 
 ## Find your way around
 
+See the [1.2–1.5 roadmap](docs/ROADMAP.md) for design, motion, component and template milestones.
+
 | Area | What lives there |
 | --- | --- |
 | [`core`](core) | Engine-independent motion and interaction |

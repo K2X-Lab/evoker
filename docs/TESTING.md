@@ -72,3 +72,9 @@ Package verification runs fresh consumers on React 18 and React 19. It compiles 
 Component motion fixtures verify unchanged defaults, provider/component precedence, false disabling, editable slots, additive authored transforms, retargeting, disabled interactions, native form values, ref replacement, popup entrance/exit ownership, Strict Mode, reduced motion, non-WAAPI fallback and cleanup. Tables retain native element nesting.
 
 Studio browser checks cover real previews, Evoker selectors, valid and invalid JSON, last-valid recovery, reset, custom easing exports and playback controls. Every documentation page, including Studio, receives narrow-screen and 200% text checks. Independent React 18 and React 19 consumers compile the same generated Studio exports, including custom bezier functions and typed slot settings.
+
+## Catalog contrast
+
+The browser suite visits each component page and checks preview text in light and dark appearances, five exported presets and matching white, black and mid-gray input colors. Tests read the generated CSS from the editor’s code block and apply it to the catalog. It checks normal text at 4.5:1 and large text at 3:1 against solid RGB backgrounds, including the separate selection, panel, record and dialogue layers. It checks the modeled tint over PartyPanel and ResultSummary surfaces, the code highlight fallback, completed quest objectives, keyboard focus, disabled buttons, editor reset and the open Reminder selector’s highlight and focus restoration.
+
+This is a regression screen. It skips disabled controls and cannot verify gradient, translucent or image backgrounds, animation frames, perceived opacity or every application-defined color combination. Check those visually when changing a theme.

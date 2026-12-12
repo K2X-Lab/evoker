@@ -45,11 +45,11 @@
 .evoker-modal-footer { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
 .evoker-tabs-list { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 5px; border-bottom: 1px solid var(--evoker-border); }
 .evoker-tabs-trigger { min-width: 0; max-width: 100%; overflow-wrap: anywhere; position: relative; min-height: var(--evoker-control-height); padding: 10px 18px; background: transparent; color: inherit; border: 0; cursor: pointer; font: italic 800 .85rem var(--evoker-font); }
-.evoker-tabs-trigger[data-active] { background: var(--evoker-accent); color: var(--evoker-accent-text); }
+.evoker-tabs-trigger[data-active] { background: var(--evoker-tab-fill, var(--evoker-accent)); color: var(--evoker-tab-text, var(--evoker-accent-text)); }
 .evoker-tabs-trigger[data-disabled] { opacity: .45; cursor: not-allowed; }
 .evoker-tabs-content { padding: 24px 5px; outline-offset: 4px; }
 .evoker-tabs-content[hidden] { display: none; }
-.evoker-tabs-indicator { position: absolute; left: 0; top: 0; width: var(--active-tab-width); height: var(--active-tab-height); transform: translate(var(--active-tab-left), var(--active-tab-top)); border-bottom: 3px solid var(--evoker-accent); pointer-events: none; transition: transform var(--evoker-motion), width var(--evoker-motion); }
+.evoker-tabs-indicator { position: absolute; left: 0; top: 0; width: var(--active-tab-width); height: var(--active-tab-height); transform: translate(var(--active-tab-left), var(--active-tab-top)); border-bottom: 3px solid var(--evoker-accent); pointer-events: none; transition: transform var(--evoker-motion) var(--evoker-easing, ease), width var(--evoker-motion) var(--evoker-easing, ease); }
 .evoker-tabs-root[data-orientation='vertical'] { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; }
 .evoker-tabs-root[data-orientation='vertical'] .evoker-tabs-list { flex-direction: column; align-items: stretch; border-right: 1px solid var(--evoker-border); border-bottom: 0; }
 .evoker-popover-positioner { z-index: 200; outline: 0; }

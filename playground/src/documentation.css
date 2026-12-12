@@ -115,3 +115,16 @@
 .studio-pose label { font-size: .7rem; }
 @media(max-width:1100px) { .studio-editor { grid-template-columns: minmax(0,1fr); } }
 @media(max-width:480px) { .studio-controls,.studio-timing,.studio-pose { grid-template-columns: minmax(0,1fr); } .studio-playback > button { width: 100%; } }
+
+.theme-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.theme-presets button { display: flex; align-items: center; gap: 8px; padding: 10px; min-height: 44px; font: inherit; font-size: .85rem; color: inherit; background: transparent; border: 1px solid var(--evoker-border); cursor: pointer; }
+.theme-presets button[aria-pressed="true"] { box-shadow: inset 0 -4px var(--evoker-accent); }
+.theme-presets span { width: 30px; height: 16px; box-sizing: border-box; border-inline: 10px solid; transform: skew(-12deg); }
+.theme-sample { margin: 20px 0; padding: clamp(16px, 4%, 32px); }
+.theme-sample .evoker-tabs-content { padding-bottom: 20px; }
+.theme-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 18px; align-items: end; }
+.theme-fields > * { min-width: 0; }
+.theme-fields > label { display: grid; gap: 6px; font-size: .85rem; text-transform: capitalize; }
+.theme-fields label span { display: flex; align-items: center; gap: 10px; font: .9rem monospace; text-transform: uppercase; }
+.theme-fields input { height: 44px; accent-color: var(--evoker-accent); cursor: pointer; }
+.theme-fields input[type="range"] { width: 100%; margin: 0; }

@@ -12,10 +12,10 @@ export type { ButtonProps } from './button.js';
 export interface PanelProps extends HTMLAttributes<HTMLElement> , MotionComponentProps<'panel'> {
   title?: string; eyebrow?: string; actions?: ReactNode; tone?: 'blue' | 'dark' | 'light'; cut?: number;
 }
-export const Panel = /* @__PURE__ */ componentMotion(function Panel({ title, eyebrow, actions, tone = 'blue', cut = 28, children, className = '', style, ...props }: PanelProps) {
+export const Panel = /* @__PURE__ */ componentMotion(function Panel({ title, eyebrow, actions, tone = 'blue', cut, children, className = '', style, ...props }: PanelProps) {
   const id = useId();
   return <section aria-labelledby={title ? id : undefined} {...props} className={`evoker-panel evoker-panel--${tone} ${className}`}
-    style={{ '--evoker-cut': `${Math.max(0, cut)}px`, ...style } as CSSProperties}>
+    style={{ '--evoker-cut': cut === undefined ? 'var(--evoker-panel-cut, 28px)' : `${Math.max(0, cut)}px`, ...style } as CSSProperties}>
     <div className="evoker-panel-plane" aria-hidden="true" />
     {(title || eyebrow || actions) && <header className="evoker-panel-header"><div>{eyebrow && <p className="evoker-eyebrow">{eyebrow}</p>}{title && <h3 data-slot="title" id={id}>{title}</h3>}</div>{actions}</header>}
     <div className="evoker-panel-body">{children}</div>
