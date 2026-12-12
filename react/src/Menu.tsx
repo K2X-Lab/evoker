@@ -26,7 +26,7 @@ const MenuRow = /* @__PURE__ */ componentMotion(function MenuRow({ item, index, 
   const entrance = useMotion();
   useLayoutEffect(() => { entrance.play(staggeredItem(index, { itemDuration: duration, stagger, distance, easing })); },
     [entrance.play, index, duration, stagger, distance, easing]);
-  return <div ref={entrance.ref} className="evoker-menu-item">
+  return <div ref={entrance.ref} className="evoker-menu-item" style={{ '--evoker-item-index': index } as CSSProperties}>
     <div style={{ transform: `translateX(${item.offset ?? 0}px) rotate(${item.angle ?? 0}deg) scale(${item.scale ?? 1})`, transformOrigin: 'left center' }}>
       <button type="button" role="menuitem" disabled={item.disabled} tabIndex={active ? 0 : -1}
         data-id={item.id} data-active={active} className="evoker-menu-button" style={itemStyle} onFocus={focus} onClick={activate}>

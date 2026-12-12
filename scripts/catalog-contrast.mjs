@@ -17,7 +17,7 @@ export function catalogContrast(palettes) {
   }
   function surface(node) {
     for (let el = node; el; el = el.parentElement) {
-      if (el.matches('.evoker-menu-button[data-active="true"], .cursor-demo [aria-pressed="true"]')) {
+      if (getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)" && el.matches('.evoker-menu-button[data-active="true"], .cursor-demo [aria-pressed="true"]')) {
         const plane = el.closest('.evoker-menu, .cursor-demo').querySelector('.evoker-selection b');
         return getComputedStyle(plane).backgroundColor;
       }

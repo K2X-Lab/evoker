@@ -24,3 +24,6 @@ export type { MotionConfig, MotionTransition, MotionSlotOptions, MotionComponent
 export { motionCoverage } from './motion-coverage.js';
 export type { MotionComponentId, MotionSlotName } from './motion-coverage.js';
 export type { SwapTiming } from './SwapLayers.js';
+export * from './Calendar.js';
+export * from './ActionMenus.js';
+export * from './Signals.js';

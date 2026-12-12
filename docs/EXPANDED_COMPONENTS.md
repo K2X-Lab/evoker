@@ -1,6 +1,6 @@
 # Expanded React components
 
-The toolkit exports eighteen optional compositions alongside its original component families and reusable primitives. All are available from `@k2x/evoker` and `@k2x/evoker/blocks`; their reusable styling ships through `@k2x/evoker/styles.css`. The catalog includes working examples. No extracted image, font, polygon collection, native table or key is imported into the application or packages.
+The toolkit exports optional compositions alongside its original component families and reusable primitives. All are available from `@k2x/evoker` and `@k2x/evoker/blocks`; their reusable styling ships through `@k2x/evoker/styles.css`. The catalog includes working examples. No extracted image, font, polygon collection, native table or key is imported into the application or packages.
 
 ## Collection inspection and comparison
 
@@ -101,3 +101,16 @@ Syntax highlighting is optional: `renderLine(line, displayedLineNumber)` accepts
 Private reference research informs the separation of selection, list entrance, detail content, actions, typography and feedback motion. Public components use original geometry and application-owned data. See [source policy](SOURCE_POLICY.md) for distribution boundaries.
 
 These components are authored browser adaptations. Native rendering, interpolation, timing overrides and final game composition remain unverified; the library does not claim exact runtime reproduction.
+
+## Schedule, actions and feedback
+
+The 1.4 workspace adds six blocks. Each has a live example in the documentation and supports Evoker motion configuration. Use the root or `/blocks` entry point.
+
+| Component | Behavior |
+| --- | --- |
+| Calendar | Pass a Gregorian `value` in YYYY-MM-DD format and handle `onValueChange`. Cursor movement and month paging leave the selected date unchanged. Enter, Space and click commit. Arrows move by day or week, Home and End jump within the week, Page Up and Page Down change months, and Shift changes the step to a year. |
+| CommandPalette | Pass items with unique IDs and labels and handle `onSelect`. Search by label. The dialog owns focus. Pass `open` and `onOpenChange` together to control visibility from the application. |
+| RadialMenu | Pass Menu items and an accessible label. Right and Down cycle forward. Left and Up cycle back. Disabled items are skipped. Containers below 28rem, lists outside three to six actions, labels longer than 12 characters and descriptions use the vertical layout. |
+| RankNotification | Pass a rank label and numeric value. Supply `onDismiss` to display a close action. The caller removes the notification and restores focus. |
+| AnimatedCounter | Pass a label and CountUp options. The formatted target is available to assistive technology while visible digits animate. |
+| RippleBackground | Place before content in a positioned container. Three decorative rings play once. Change the React key to replay. Reduced motion and zero duration keep the rings static. |

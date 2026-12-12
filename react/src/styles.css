@@ -337,3 +337,50 @@
 .evoker-date-period { position: relative; }
 .evoker-date-period > .evoker-swap-out { position: absolute; inset: 0; }
 .evoker-date-period > .evoker-swap-in { display: block; }
+
+/* Schedule and action blocks */
+.evoker-calendar, .evoker-counter, .evoker-rank-notification {
+  box-sizing: border-box; min-width: 0; background: var(--evoker-surface); color: var(--evoker-foreground);
+  font-family: var(--evoker-font); border: 1px solid var(--evoker-border); border-top: 5px solid var(--evoker-accent);
+  padding: clamp(6px, 3%, 20px); overflow-wrap: anywhere;
+}
+.evoker-calendar { max-width: 32rem; width: 100%; container-type: inline-size; }
+.evoker-calendar header { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px; }
+.evoker-calendar header strong { text-align: center; font-size: clamp(1rem,6cqi,1.7rem); font-style: italic; text-transform: uppercase; }
+.evoker-calendar header button { justify-content: center; font-size: 1.5rem; }
+.evoker-week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); text-align: center; }
+.evoker-calendar > .evoker-week { margin: 18px 0 8px; color: var(--evoker-accent); font: 800 clamp(.55rem,3cqi,.8rem) var(--evoker-font); }
+.evoker-week button { min-height: 42px; border: none; color: inherit; background: transparent; cursor: pointer; padding: 0; font: italic 800 clamp(.75rem,4cqi,1rem) var(--evoker-font); }
+.evoker-week button:hover { text-decoration: underline; }
+.evoker-week button[aria-pressed="true"] { color: var(--evoker-accent-text); background: var(--evoker-accent); clip-path: polygon(10% 6%,100% 0,91% 95%,0 100%); }
+.evoker-week button:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; clip-path: none; }
+.evoker-commands { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 14px; align-items: center; }
+.evoker-commands > :nth-child(n+3) { grid-column: 1 / -1; min-width: 0; }
+.evoker-commands [role="listbox"] { max-height: min(42dvh, 22rem); overflow-y: auto; }
+.evoker-commands .evoker-combobox-item { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.evoker-radial { container-type: inline-size; min-width: 0; }
+.evoker-radial .evoker-menu-copy > span { font-size: 1rem; letter-spacing: -.02em; }
+.evoker-radial .evoker-menu-button { padding: 10px; gap: 6px; }
+.evoker-radial .evoker-menu-marker { display: none; }
+@supports (left: calc(sin(1rad) * 1%)) {
+  @container (min-width: 28rem) {
+    .evoker-radial[data-ring="true"] .evoker-menu { box-sizing: border-box; width: min(100%, 34rem); aspect-ratio: 1.15; margin: auto; }
+    .evoker-radial[data-ring="true"] .evoker-menu::before { content: ''; position: absolute; inset: 14% 16%; border: 2px solid var(--evoker-border); border-radius: 50%; box-shadow: inset 0 0 0 12px var(--evoker-surface), inset 0 0 0 13px var(--evoker-border); }
+    .evoker-radial[data-ring="true"] .evoker-selection { display: none; }
+    .evoker-radial[data-ring="true"] .evoker-menu-item { --angle: calc(1turn * var(--evoker-item-index) / var(--evoker-item-count)); position: absolute; width: 29%; left: calc(50% + 34% * sin(var(--angle))); top: calc(50% - 36% * cos(var(--angle))); translate: -50% -50%; }
+    .evoker-radial[data-ring="true"] .evoker-menu-button { color: var(--evoker-foreground); background: var(--evoker-surface); border: 1px solid var(--evoker-border); }
+    .evoker-radial[data-ring="true"] .evoker-menu-button[data-active="true"] { background: var(--evoker-accent); color: var(--evoker-accent-text); box-shadow: 4px 4px var(--evoker-border); }
+  }
+}
+.evoker-rank-notification { overflow: hidden; position: relative; text-align: center; }
+.evoker-rank-notification > button { position: absolute; right: 8px; top: 8px; z-index: 1; }
+.evoker-rank-notification .evoker-rank { padding-top: 48px; }
+.evoker-counter { display: grid; gap: 8px; container-type: inline-size; }
+.evoker-counter > span { color: var(--evoker-accent); text-transform: uppercase; letter-spacing: .1em; font: 800 .8rem var(--evoker-font); }
+.evoker-counter strong { font: italic 900 clamp(1.5rem,12cqi,4rem)/1 var(--evoker-font); font-variant-numeric: tabular-nums; }
+.evoker-ripples { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--evoker-accent); }
+.evoker-ripples i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 72%; aspect-ratio: 1; border: 2px solid currentColor; border-radius: 50%; opacity: .24; scale: .45; }
+.evoker-ripples i:nth-child(2) { scale: .8; --offset: .15; }
+.evoker-ripples i:nth-child(3) { scale: 1.15; --offset: .3; }
+.evoker-ripples[data-static="false"] i { animation: evoker-pulse-ring calc(.7 * var(--evoker-ripple-duration)) ease-out calc(var(--offset, 0) * var(--evoker-ripple-duration)) backwards; }
+@keyframes evoker-pulse-ring { from { scale: .05; opacity: 0; } 40% { opacity: .65; } }

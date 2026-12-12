@@ -19,7 +19,7 @@ These are development targets. Check the [releases](https://github.com/K2X-Lab/e
 
 ## 1.4 · Components and backgrounds
 
-**Planned.** Build a controlled calendar with animated paging, then a command palette, radial menu, rank notification, animated counter and decorative ripple background.
+**Implemented locally.** [Six new blocks](EXPANDED_COMPONENTS.md#schedule-actions-and-feedback) cover a controlled calendar with animated paging, command palette, radial menu, rank notification, animated counter and decorative ripple background.
 
 - Prove keyboard navigation, month and year boundaries, accessible announcements and static fallbacks.
 - Document each component with a working example. Keep the front page curated.

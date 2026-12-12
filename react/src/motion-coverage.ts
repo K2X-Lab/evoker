@@ -1,5 +1,11 @@
 /** Stable component/part identities used by motion configuration, docs and Studio. */
 export const motionCoverage = [
+  {"id":"calendar","slots":["root","button","header","strong","week","span","div"],"states":["disabled"],"kind":"element"},
+  {"id":"command-palette","slots":["root","commands","small","strong"],"states":["open"],"kind":"scope"},
+  {"id":"radial-menu","slots":["root","radial"],"states":[],"kind":"element"},
+  {"id":"rank-notification","slots":["root","div"],"states":[],"kind":"element"},
+  {"id":"animated-counter","slots":["root","span","strong"],"states":[],"kind":"element"},
+  {"id":"ripple-background","slots":["root","i"],"states":[],"kind":"element"},
   {"id":"animated","slots":["root"],"states":[],"kind":"element"},
   {"id":"accordion","slots":["root"],"states":["open","disabled"],"kind":"element"},
   {"id":"accordion.content","slots":["root"],"states":["open","disabled"],"kind":"element"},

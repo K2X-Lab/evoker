@@ -1,3 +1,4 @@
+import { schedulePages } from './SchedulePages.js';
 import { ThemeEditor } from './ThemeEditor.js';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -165,7 +166,7 @@ const gettingStarted = [
 const compactDocumentation = '(max-width: 60rem), (max-height: 32rem)';
 
 export function Documentation() {
-  const blockPages = [...legacyBlockPages, ...expressiveBlockPages, ...compositionPages];
+  const blockPages = [...legacyBlockPages, ...expressiveBlockPages, ...compositionPages, ...schedulePages];
   const shell = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
   const content = useRef<HTMLElement>(null);

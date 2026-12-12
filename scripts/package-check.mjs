@@ -44,7 +44,7 @@ import type { PartyMember, PartyPanelProps, ResultSummaryProps, MessageLogProps,
 import { Button } from '@k2x/evoker/button';
 import { Dialog } from '@k2x/evoker/dialog';
 import { Tabs } from '@k2x/evoker/tabs';
-import { InspectorList, QuestBrief, PartyPanel as BlockPartyPanel, ResultSummary as BlockResultSummary, MessageLog as BlockMessageLog, ActionBar as BlockActionBar, StatusDialog as BlockStatusDialog, CodeBlock as BlockCodeBlock } from '@k2x/evoker/blocks';
+import { Calendar, CommandPalette, RadialMenu, AnimatedCounter, RankNotification, RippleBackground, InspectorList, QuestBrief, PartyPanel as BlockPartyPanel, ResultSummary as BlockResultSummary, MessageLog as BlockMessageLog, ActionBar as BlockActionBar, StatusDialog as BlockStatusDialog, CodeBlock as BlockCodeBlock } from '@k2x/evoker/blocks';
 import type { PartyGauge, ResultMetric, ResultReward, MessageLogEntry, ActionBarItem, PartyPanelProps as BlockPartyProps, ResultSummaryProps as BlockResultProps, MessageLogProps as BlockLogProps, ActionBarProps as BlockActionProps, StatusDialogProps as BlockStatusProps, CodeBlockProps as BlockCodeBlockProps } from '@k2x/evoker/blocks';
 import { Accordion, Collapsible, RadioGroup, Combobox, Popover, Sheet, Toast, Alert, Table, Pagination, Skeleton, Empty } from '@k2x/evoker';
 import { RadioGroup as ControlRadioGroup, Combobox as ControlCombobox } from '@k2x/evoker/controls';
@@ -77,6 +77,12 @@ function App() { return <Theme appearance="light"><Card.Root><Card.Header><Card.
 <Presence show><button>Present</button></Presence>
 <Stagger><Stagger.Item index={0}>First</Stagger.Item></Stagger>
 <Reveal><MotionText mask text="Ready to launch" /></Reveal>
+<Calendar value="2028-02-29" onValueChange={date => date.toUpperCase()} />
+<CommandPalette items={[{ id: 'go', label: 'Go' }]} onSelect={item => item.id} />
+<RadialMenu aria-label="Actions" items={[]} />
+<AnimatedCounter label="Score" value={10} />
+<RankNotification label="Trust" value={3} />
+<RippleBackground duration={0} />
 <SelectionIndicator swap={{ enter: 180, exit: 120, overlap: 60 }} />
 <DateBadge date="2026-12-13" period="Morning" periodMotion={{ easing: 'easeOut' }} />
 <Transition show effect="shutter" easing="linear" />
@@ -146,6 +152,11 @@ for (const component of [Accordion.Root, Collapsible.Root, RadioGroup.Root, Comb
 assert.equal(typeof Toast.createToastManager, 'function');
 const motion = await import('@k2x/evoker/motion');
 const motionRoot = await import('@k2x/evoker');
+const blocks = await import('@k2x/evoker/blocks');
+for (const name of ['Calendar', 'CommandPalette', 'RadialMenu', 'AnimatedCounter', 'RankNotification', 'RippleBackground']) {
+  assert.ok(blocks[name]);
+  assert.equal(blocks[name], motionRoot[name]);
+}
 assert.deepEqual(motion.motionCoverage.map(item => item.id).sort(), ${JSON.stringify([...componentIds].sort())}, 'Coverage inventory must match every instrumented component and part');
 for (const name of ['motionPresets', 'motionCoverage', 'validateMotionConfig', 'Motion', 'Presence', 'Stagger', 'Reveal', 'MotionText', 'CountUp']) assert.equal(motion[name], motionRoot[name]);
 assert.ok(renderToStaticMarkup(createElement(motion.Motion, { initial: { opacity: 0 }, animate: { opacity: 1 } }, 'Visible')).includes('opacity:1'));

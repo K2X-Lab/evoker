@@ -1,3 +1,4 @@
+import { runScheduleChecks } from './schedule-checks.mjs';
 import { catalogContrast } from './catalog-contrast.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -144,6 +145,7 @@ try {
     await evaluate(`location.hash = ${JSON.stringify('#/docs/' + id)}`);
     await waitFor(() => evaluate(`document.querySelector('[data-doc-page]')?.getAttribute('data-doc-page') === ${JSON.stringify(id.split('?')[0])}`), `documentation route ${id}`);
   };
+  await runScheduleChecks({ route, evaluate, key, waitFor, send, click });
   await route('date-badge');
   for (const [time, period] of [['04:59', 'Night'], ['05:00', 'Morning'], ['11:59', 'Morning'], ['12:00', 'Afternoon'], ['16:59', 'Afternoon'], ['17:00', 'Evening'], ['20:59', 'Evening'], ['21:00', 'Night']]) {
     await evaluate(`(() => { const input = document.querySelector('.doc-preview input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '2026-11-10T${time}'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
@@ -211,6 +213,7 @@ try {
   await waitFor(() => evaluate(`document.activeElement.getAttribute('aria-label') === 'Reminder'`), 'custom portal restores focus');
   for (const id of catalogIds) {
     await route(id);
+    if (id === 'radial-menu') assert.equal(await evaluate(`getComputedStyle(document.querySelector('.evoker-radial .evoker-menu-item')).position`), 'relative', 'narrow list fallback');
     if (id === 'quest-brief') await evaluate(`document.querySelector('.doc-preview .evoker-quest input').click()`);
     const contrast = await evaluate(`(${catalogContrast})(${JSON.stringify(palettes)})`);
     assert.deepEqual(contrast, [], `${id} preview contrast: ${contrast.join(', ')}`);

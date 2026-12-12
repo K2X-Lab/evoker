@@ -25,7 +25,8 @@ An **angular React component library** with original geometry and an engine-inde
 ## What you can build
 
 - **Everyday UI:** buttons, inputs, fields, checkboxes, switches, sliders, selects, dialogs, tabs, cards, tooltips and dropdown menus. Base UI owns complex form, focus and overlay behavior.
-- **Expressive blocks:** eighteen optional compositions, including party panels, quest briefs, dialogue, message logs, comparisons, result summaries, cut-ins and code blocks.
+- **Expressive blocks:** optional compositions, including party panels, quest briefs, dialogue, message logs, comparisons, result summaries, cut-ins and code blocks.
+- **In development for 1.4** — [Calendar, CommandPalette, RadialMenu, RankNotification, AnimatedCounter and RippleBackground](docs/EXPANDED_COMPONENTS.md#schedule-actions-and-feedback) are available in the workspace build.
 - **Editable component motion:** typed poses, transitions, semantic states, provider profiles and internal slot overrides. Existing defaults remain intact. See the [motion guide](docs/MOTION.md).
 - **Independent motion:** DOM-free timelines, sequences, playback, interruptions and input helpers in `@k2x/evoker-core`, with zero runtime dependencies.
 - **A theme you can own:** light/dark appearance, density, semantic color tokens and theme inheritance through portals. No Tailwind setup is needed.

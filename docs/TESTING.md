@@ -78,3 +78,7 @@ Studio browser checks cover real previews, Evoker selectors, valid and invalid J
 The browser suite visits each component page and checks preview text in light and dark appearances, five exported presets and matching white, black and mid-gray input colors. Tests read the generated CSS from the editor’s code block and apply it to the catalog. It checks normal text at 4.5:1 and large text at 3:1 against solid RGB backgrounds, including the separate selection, panel, record and dialogue layers. It checks the modeled tint over PartyPanel and ResultSummary surfaces, the code highlight fallback, completed quest objectives, keyboard focus, disabled buttons, editor reset and the open Reminder selector’s highlight and focus restoration.
 
 This is a regression screen. It skips disabled controls and cannot verify gradient, translucent or image backgrounds, animation frames, perceived opacity or every application-defined color combination. Check those visually when changing a theme.
+
+## Schedule and action blocks
+
+Browser tests exercise month and year boundaries, leap-day navigation, selection, command filtering and dismissal, radial layout and keyboard navigation, disabled actions, rank updates, counter targets and static ripple rings. Package checks verify all six exports from the root and `/blocks` in independent React 18 and 19 projects.
