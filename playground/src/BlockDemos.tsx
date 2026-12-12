@@ -61,7 +61,7 @@ export function DateDemo() {
   const value = preview ?? localDateTime(now);
   const hour = Number(value.slice(11, 13));
   const period = hour < 5 || hour >= 21 ? 'Night' : hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
-  return <div className="date-demo"><DateBadge date={value.slice(0, 10)} period={period} />
+  return <div className="date-demo"><DateBadge date={value.slice(0, 10)} period={period} periodMotion={{ enter: 240, exit: 140, overlap: 70 }} />
     <p className="source-clock-status">{preview ? 'Preview time' : 'Live local time'} · {value.slice(11, 16)}</p>
     <label className="source-date-control">Preview date and time<input aria-label="Preview date and time" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" value={value} onChange={event => { if (event.target.validity.valid && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(event.target.value)) setPreview(event.target.value); }} /></label>
     <Button variant="secondary" className="source-action" disabled={preview === null} onClick={() => { setNow(new Date()); setPreview(null); }}>Use current time</Button>
@@ -122,9 +122,9 @@ export function GaugeDemo() {
 export function KeyHintDemo() { return <div className="hint-stack"><KeyHint keys={['↑', '↓']} action="Navigate" /><KeyHint keys="Enter" action="Confirm" /><KeyHint keys="Esc" action="Back" /></div>; }
 export function SelectionDemo() {
   const [value, setValue] = useState(0);
-  return <div className="cursor-demo"><SelectionIndicator y={value * 48} height={40} />{['First position', 'Second position'].map((label, index) => <button type="button" key={label} aria-pressed={value === index} onClick={() => setValue(index)}>{label}</button>)}</div>;
+  return <div className="cursor-demo"><SelectionIndicator swap={{ enter: 160, exit: 100, overlap: 80 }} y={value * 48} height={40} />{['First position', 'Second position'].map((label, index) => <button type="button" key={label} aria-pressed={value === index} onClick={() => setValue(index)}>{label}</button>)}</div>;
 }
 export function TransitionDemo() {
   const [show, setShow] = useState(true);
-  return <div className="source-stack"><Button onClick={() => setShow(value => !value)}>{show ? 'Hide content' : 'Show content'}</Button><Transition show={show} effect="wipe"><Panel title="Content follows the shape" tone="light"><p>Exit waits for playback. Reopening interrupts the exit.</p></Panel></Transition></div>;
+  return <div className="source-stack"><Button onClick={() => setShow(value => !value)}>{show ? 'Hide content' : 'Show content'}</Button><Transition show={show} effect="shutter" duration={420}><Panel title="Content follows the shape" tone="light"><p>Exit waits for playback. Reopening interrupts the exit.</p></Panel></Transition></div>;
 }

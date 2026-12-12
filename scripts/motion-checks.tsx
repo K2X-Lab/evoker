@@ -2,7 +2,7 @@ import { StrictMode, createRef } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { CountUp, EvokerProvider, Motion, MotionText, Presence, Reveal, Stagger } from '@k2x/evoker';
+import { DateBadge, SelectionIndicator, Transition, CountUp, EvokerProvider, Motion, MotionText, Presence, Reveal, Stagger } from '@k2x/evoker';
 
 export async function runMotionChecks() {
   const host = document.createElement('div'); document.body.append(host);
@@ -68,6 +68,45 @@ export async function runMotionChecks() {
     render(<MotionText text={'Keep  every\nword.'} duration={100} interval={25} />); await advance(200);
     check(host.querySelector('.evoker-motion-sr-only')?.textContent === 'Keep  every\nword.', 'MotionText exposes exact complete text once');
     check(host.querySelector('[aria-hidden="true"]')?.textContent === 'Keep  every\nword.' && !host.querySelector('span div'), 'Word markup must preserve whitespace and valid inline HTML');
+    render(<MotionText mask text="Hold position" duration={100} interval={50} easing="linear" />);
+    await advance(50);
+    const words = host.querySelectorAll<HTMLElement>('.evoker-motion-word');
+    check(words[0].style.clipPath.includes('50%') && words[1].style.clipPath.includes('100%'), 'Word masks stagger independently');
+    await advance(100);
+    check(words[1].style.clipPath === 'none', 'Completed word masks clear clipping');
+
+    const timing = { enter: 100, exit: 100, overlap: 50, easing: 'linear' } as const;
+    const badge = (period: string) => <DateBadge date="2026-12-13" period={period} periodMotion={timing} />;
+    render(badge('Morning'));
+    render(badge('Evening'));
+    await advance(75);
+    const incoming = host.querySelector<HTMLElement>('.evoker-swap-in')!;
+    const outgoing = host.querySelector<HTMLElement>('.evoker-swap-out')!;
+    check(incoming.style.opacity === '0.25' && outgoing.style.opacity === '0.25', 'Overlapping layers honor independent timing');
+    check(outgoing.textContent === 'Morning' && host.querySelector('time')?.getAttribute('aria-label')?.includes('Evening'), 'Only current period is announced');
+    render(badge('Night')); render(badge('Morning')); await advance(180);
+    check(!outgoing.textContent && incoming.textContent === 'Morning' && incoming.style.opacity === '1', 'Rapid period reversals settle and clear outgoing labels');
+    render(badge('Night'), true); await settle();
+    check(!outgoing.textContent && incoming.textContent === 'Night' && frames.size === 0, 'Reduced period changes settle immediately');
+    const cursor = (y: number) => <><button>Focus</button><SelectionIndicator y={y} swap={timing} /></>;
+    render(cursor(0));
+    const focus = host.querySelector('button')!;
+    focus.focus();
+    render(cursor(48)); await advance(70); render(cursor(96));
+    check(host.querySelector<HTMLElement>('.evoker-swap-out')?.style.top === '48px' && host.querySelector<HTMLElement>('.evoker-swap-in')?.style.top === '96px', 'Selection maintains two independent positions');
+    check(document.activeElement === focus, 'Selection never takes focus');
+    render(null); await advance(200);
+    check(frames.size === 0, 'Unmount releases both players');
+
+    let exits = 0;
+    const shutter = (show: boolean) => <Transition effect="shutter" show={show} duration={200} easing="linear" onExited={() => exits++}>Screen</Transition>;
+    render(shutter(true)); await advance(70);
+    check((host.firstElementChild as HTMLElement).style.clipPath.includes('46%'), 'Shutter opens a narrow slit before expanding');
+    render(shutter(false)); await advance(40); render(shutter(true)); await advance(250);
+    check(exits === 0 && (host.firstElementChild as HTMLElement).style.clipPath === 'none', 'Shutter reversal cancels stale exit');
+    render(shutter(false), true); await settle();
+    check(exits === 1 && !host.textContent, 'Reduced shutter completes exit once');
+
     render(<CountUp key="count" value={100} duration={100} easing="linear" format={{ maximumFractionDigits: 0 }} />);
     await advance(40);
     check(host.querySelector('[aria-hidden="true"]')?.textContent === '40', 'CountUp must render intermediate numeric values');

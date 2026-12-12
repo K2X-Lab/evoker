@@ -27,7 +27,7 @@ export function RevealDemo() {
 export function MotionTextDemo() {
   const [replay, setReplay] = useState(0);
   const [text, setText] = useState('MAKE YOUR NEXT MOVE.');
-  return <div className="doc-stack"><div className="doc-row"><Button onClick={() => setReplay(value => value + 1)}>Replay text</Button><Button variant="outline" onClick={() => setText(value => value === 'MAKE YOUR NEXT MOVE.' ? 'BUILD SOMETHING WITH CHARACTER.' : 'MAKE YOUR NEXT MOVE.')}>Change text</Button></div><MotionText key={replay} text={text} duration={400} interval={100} className="motion-headline" /></div>;
+  return <div className="doc-stack"><div className="doc-row"><Button onClick={() => setReplay(value => value + 1)}>Replay text</Button><Button variant="outline" onClick={() => setText(value => value === 'MAKE YOUR NEXT MOVE.' ? 'BUILD SOMETHING WITH CHARACTER.' : 'MAKE YOUR NEXT MOVE.')}>Change text</Button></div><MotionText mask key={replay} text={text} duration={400} interval={100} className="motion-headline" /></div>;
 }
 
 export function CountUpDemo() {

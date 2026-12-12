@@ -331,3 +331,9 @@
 [data-motion-disabled], [data-motion-disabled]::before, [data-motion-disabled]::after, [data-motion-disabled] .evoker-spinner { transition-duration: 0s !important; animation: none !important; }
 :is(.evoker-modal,.evoker-sheet,.evoker-select-content,.evoker-menu-content,.evoker-popover-content,.evoker-toast-root)[data-custom-motion-transform='true']:is([data-starting-style],[data-ending-style]) { translate: none; }
 :is(.evoker-modal,.evoker-sheet,.evoker-select-content,.evoker-menu-content,.evoker-popover-content,.evoker-toast-root,.evoker-modal-backdrop)[data-custom-motion-opacity='true']:is([data-starting-style],[data-ending-style]) { opacity: 1; }
+
+.evoker-selection-swap { width: 100%; height: 100%; }
+.evoker-selection-swap > span { position: absolute; transform-origin: center; }
+.evoker-date-period { position: relative; }
+.evoker-date-period > .evoker-swap-out { position: absolute; inset: 0; }
+.evoker-date-period > .evoker-swap-in { display: block; }

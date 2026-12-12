@@ -51,7 +51,7 @@ import { RadioGroup as ControlRadioGroup, Combobox as ControlCombobox } from '@k
 import type { PaginationLinkProps, SheetContentProps, AlertProps } from '@k2x/evoker';
 import { Motion, Presence, Stagger, Reveal, MotionText, CountUp, Animated, useMotion } from '@k2x/evoker/motion';
 import type { MotionProps, MotionPose, PresenceProps, StaggerProps, RevealProps, MotionTextProps, CountUpProps } from '@k2x/evoker/motion';
-import { Motion as RootMotion, EvokerProvider, motionPresets } from '@k2x/evoker';
+import { SelectionIndicator, DateBadge, Transition, Motion as RootMotion, EvokerProvider, motionPresets } from '@k2x/evoker';
 import type { MotionConfig, ComponentMotionProfile, InputProps, CheckboxProps } from '@k2x/evoker';
 const config: MotionConfig = { ...motionPresets.lift, states: { disabled: { to: { opacity: .5 } } } };
 const profile: ComponentMotionProfile = { defaults: { duration: 120 }, components: { button: { motionConfig: config, slotProps: { label: { className: 'signal' } } } } };
@@ -76,7 +76,10 @@ function App() { return <Theme appearance="light"><Card.Root><Card.Header><Card.
 <RootMotion initial={false} animate={{ translateX: 12 }}>Root export</RootMotion>
 <Presence show><button>Present</button></Presence>
 <Stagger><Stagger.Item index={0}>First</Stagger.Item></Stagger>
-<Reveal><MotionText text="Ready to launch" /></Reveal>
+<Reveal><MotionText mask text="Ready to launch" /></Reveal>
+<SelectionIndicator swap={{ enter: 180, exit: 120, overlap: 60 }} />
+<DateBadge date="2026-12-13" period="Morning" periodMotion={{ easing: 'easeOut' }} />
+<Transition show effect="shutter" easing="linear" />
 <Accordion.Root motionConfig={config} defaultValue={[1]} onValueChange={values => values.forEach(value => value.toFixed())}><Accordion.Item value={1}><Accordion.Header><Accordion.Trigger className={state => state.open ? 'open' : 'closed'}>Details</Accordion.Trigger></Accordion.Header><Accordion.Content>Ready</Accordion.Content></Accordion.Item></Accordion.Root>
 <Collapsible.Root><Collapsible.Trigger>More</Collapsible.Trigger><Collapsible.Content>Details</Collapsible.Content></Collapsible.Root>
 <RadioGroup.Root motionConfig={config} name="mode" defaultValue="one" onValueChange={value => value.toUpperCase()}><RadioGroup.Item value="one" aria-label="One"><RadioGroup.Indicator /></RadioGroup.Item></RadioGroup.Root>

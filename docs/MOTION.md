@@ -79,3 +79,30 @@ export function TimelineExample() {
 ```
 
 Motion does not provide spring physics, dragging, automatic layout transitions or scroll-linked progress in 1.0. Applications retain ownership of selection, loading and asynchronous operations.
+
+## Layered motion · 1.3 development
+
+These examples target the workspace build. All four effects are opt-in.
+
+```tsx
+import { DateBadge, MotionText, SelectionIndicator, Transition } from '@k2x/evoker';
+import type { SwapTiming } from '@k2x/evoker';
+
+const timing: SwapTiming = { enter: 180, exit: 120, overlap: 60, easing: 'easeOut' };
+
+export function Schedule({ row, period, open }: { row: number; period: string; open: boolean }) {
+  return <Transition show={open} effect="shutter" duration={420} easing="easeInOut">
+    <MotionText mask text="Next session" interval={60} />
+    <DateBadge date="2026-12-13" period={period} periodMotion={timing} />
+    <div style={{ position: 'relative', isolation: 'isolate', height: 96 }}>
+      <SelectionIndicator y={row * 48} height={44} swap={timing} />
+    </div>
+  </Transition>;
+}
+```
+
+- The timing object above shows the defaults. Values are finite, nonnegative milliseconds. The new layer starts after the exit duration minus the overlap, capped to the shorter phase. Here it starts at 60 ms and ends at 240 ms. A new change replaces the outgoing snapshot.
+- SelectionIndicator keeps the caller’s coordinates and never moves keyboard focus. With `swap`, the two masks replace the usual movement duration. DateBadge animates changes between supplied period labels and immediately exposes the current label to assistive technology.
+- MotionText reveals words with a horizontal mask. Whitespace and the single accessible text string are preserved.
+- Transition opens a horizontal slit over the first 35% of playback and expands vertically over the rest. Closing reverses those stages. Move focus to a persistent control before hiding interactive content.
+- Reduced motion settles these effects immediately. Applications still own the selected row, time and visibility.

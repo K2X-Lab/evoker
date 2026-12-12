@@ -43,14 +43,14 @@ export function StaggerDemo() {
 export function RevealDemo() {
   return <div className="motion-reveal-scroll" tabIndex={0} role="region" aria-label="Scroll reveal example"><p>Scroll down to reveal the next panel.</p><div style={{ height: 220 }} aria-hidden="true" /><Reveal once={false} duration={450}><div className="motion-signal"><p>You found the next move.</p><a href="https://github.com/K2X-Lab/evoker">Explore the source</a></div></Reveal><div style={{ height: 80 }} aria-hidden="true" /></div>;
 }` }], props: [["from / once / threshold", "Initial numeric pose / reveal once / intersection ratio 0\u20131", "Fade + translateY=16 / true / 0.15"], ["timing", "duration / delay / easing; same contract as Motion", "240 / 0 / easeOut"], ["fallback / focus", "Content is visible without observer support or with reduced motion; focus reveals it immediately", "Native div/ref"]] },
-  { id: "motion-text", title: "MotionText", description: "Bring words into view while preserving the complete accessible text.", examples: [{ title: "Try MotionText", node: <MotionTextDemo />, code: `import { useState } from 'react';
+  { id: "motion-text", title: "MotionText", description: "Set mask to reveal each word horizontally instead of sliding it up. The complete text stays accessible.", examples: [{ title: "Try MotionText", node: <MotionTextDemo />, code: `import { useState } from 'react';
 import { Button, MotionText } from '@k2x/evoker';
 
 export function MotionTextDemo() {
   const [replay, setReplay] = useState(0);
   const [text, setText] = useState('MAKE YOUR NEXT MOVE.');
-  return <div className="doc-stack"><div className="doc-row"><Button onClick={() => setReplay(value => value + 1)}>Replay text</Button><Button variant="outline" onClick={() => setText(value => value === 'MAKE YOUR NEXT MOVE.' ? 'BUILD SOMETHING WITH CHARACTER.' : 'MAKE YOUR NEXT MOVE.')}>Change text</Button></div><MotionText key={replay} text={text} duration={400} interval={100} className="motion-headline" /></div>;
-}` }], props: [["text", "Plain string; whitespace preserved, new text replays", "Required"], ["interval / duration / delay / easing", "Word staggering and timing", "40 / 240 / 0 / easeOut"], ["semantics", "Complete text exposed once, animated words hidden from assistive technology. React key replays unchanged text.", "Native span/ref"]] },
+  return <div className="doc-stack"><div className="doc-row"><Button onClick={() => setReplay(value => value + 1)}>Replay text</Button><Button variant="outline" onClick={() => setText(value => value === 'MAKE YOUR NEXT MOVE.' ? 'BUILD SOMETHING WITH CHARACTER.' : 'MAKE YOUR NEXT MOVE.')}>Change text</Button></div><MotionText mask key={replay} text={text} duration={400} interval={100} className="motion-headline" /></div>;
+}` }], props: [["mask", "Reveal each word with a horizontal clip", "false"], ["text", "Plain string; whitespace preserved, new text replays", "Required"], ["interval / duration / delay / easing", "Word staggering and timing", "40 / 240 / 0 / easeOut"], ["semantics", "Complete text exposed once, animated words hidden from assistive technology. React key replays unchanged text.", "Native span/ref"]] },
   { id: "count-up", title: "CountUp", description: "Animate numeric totals without announcing every intermediate frame.", examples: [{ title: "Try CountUp", node: <CountUpDemo />, code: `import { useState } from 'react';
 import { Button, CountUp } from '@k2x/evoker';
 

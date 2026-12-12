@@ -1,3 +1,5 @@
+import { SwapLayers } from './SwapLayers.js';
+import type { SwapTiming } from './SwapLayers.js';
 import { afterComponentMotion, componentMotion, motionForwardRef, motionPart } from './component-motion.js';
 import type { MotionComponentProps } from './component-motion.js';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -12,10 +14,11 @@ export interface DateBadgeProps extends Omit<HTMLAttributes<HTMLElement>, 'child
   /** ISO calendar date, interpreted without the browser's local timezone. */
   date: string;
   period?: string;
+  periodMotion?: SwapTiming;
   phase?: 'new' | 'half' | 'full';
   locale?: string;
 }
-export const DateBadge = /* @__PURE__ */ componentMotion(function DateBadge({ date, period, phase, locale = 'en', className = '', ...props }: DateBadgeProps) {
+export const DateBadge = /* @__PURE__ */ componentMotion(function DateBadge({ date, period, periodMotion, phase, locale = 'en', className = '', ...props }: DateBadgeProps) {
   const parsed = new Date(`${date}T00:00:00Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
     throw new Error('DateBadge requires a valid YYYY-MM-DD calendar date.');
@@ -25,7 +28,9 @@ export const DateBadge = /* @__PURE__ */ componentMotion(function DateBadge({ da
   return <time {...props} dateTime={date} className={`evoker-date ${className}`} aria-label={[accessibleDate, period, phase ? `${phase} moon` : ''].filter(Boolean).join(', ')}
     data-double-digit={parsed.getUTCDate() >= 10}>
     <span className="evoker-date-month" aria-hidden="true">{format({ month: 'short' })}</span><strong aria-hidden="true">{format({ day: 'numeric' })}</strong>
-    <span className="evoker-date-context" aria-hidden="true"><b>{format({ weekday: 'short' })}</b>{period && <span>{period}</span>}</span>
+    <span className="evoker-date-context" aria-hidden="true"><b>{format({ weekday: 'short' })}</b>{period && (periodMotion
+      ? <span className="evoker-date-period"><SwapLayers id={period} content={period} timing={periodMotion} /></span>
+      : <span>{period}</span>)}</span>
     {phase && <span aria-hidden="true" className={`evoker-moon evoker-moon--${phase}`} />}
   </time>;
 }, 'date-badge');

@@ -4,7 +4,7 @@ These are development targets. Check the [releases](https://github.com/K2X-Lab/e
 
 ## 1.2 · Visual identity
 
-**In progress.** Start in [Theming](https://k2x-lab.github.io/evoker/#/docs/theming). Make the design editable while keeping Reload and existing component defaults intact.
+**Implemented locally.** Start in [Theming](https://k2x-lab.github.io/evoker/#/docs/theming). Make the design editable while keeping Reload and existing component defaults intact.
 
 - Preview Reload, Midnight, Dark Hour, Crimson and Monochrome on real components. Tune colors, typography, corner cuts, selection and motion. Copy the resulting CSS into an application.
 - The [browser suite](TESTING.md#catalog-contrast) checks light and dark modes, all five exported presets, three low-contrast palettes, decorative layers and keyboard interactions. Check application-supplied images and gradients separately.
@@ -12,7 +12,7 @@ These are development targets. Check the [releases](https://github.com/K2X-Lab/e
 
 ## 1.3 · Motion and transitions
 
-**Planned.** Extend the existing timeline and component motion APIs with coordinated multi-stage transitions. Start with independent entering and leaving selection layers, period changes for DateBadge, masked text and screen transitions.
+**Implemented locally.** [Layered motion](MOTION.md#layered-motion--13-development) adds independent entering and leaving selection layers, period changes for DateBadge, masked text and a two-stage shutter transition.
 
 - Let applications tune timing, easing and overlap while retaining control of selection and time.
 - Test rapid reversals, interrupted playback, unmounting and reduced motion. The last requested state must win without losing focus.

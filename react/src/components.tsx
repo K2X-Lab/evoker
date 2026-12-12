@@ -2,6 +2,7 @@ import { afterComponentMotion, componentMotion, motionForwardRef, motionPart } f
 import type { MotionComponentProps } from './component-motion.js';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { EasingName, EasingFn } from '@k2x/evoker-core';
 import { FocusGroup, Sequence, Timeline, fade, slide, track, wipe } from '@k2x/evoker-core';
 import { useMotion, useReducedMotion } from './motion.js';
 import { Button } from './button.js';
@@ -70,10 +71,10 @@ const SimpleDialog = /* @__PURE__ */ componentMotion(function SimpleDialog({ ope
 export const Dialog = Object.assign(SimpleDialog, DialogParts);
 
 export interface TransitionProps extends HTMLAttributes<HTMLDivElement> , MotionComponentProps<'transition'> {
-  show: boolean; effect?: 'fade' | 'slide' | 'wipe'; duration?: number; onExited?: () => void;
+  show: boolean; effect?: 'fade' | 'slide' | 'wipe' | 'shutter'; easing?: EasingName | EasingFn; duration?: number; onExited?: () => void;
 }
 /** Retains exit content until playback ends. Reversals blend from the displayed pose. */
-export const Transition = /* @__PURE__ */ componentMotion(function Transition({ show, effect = 'wipe', duration = 280, onExited, children, ...props }: TransitionProps) {
+export const Transition = /* @__PURE__ */ componentMotion(function Transition({ show, effect = 'wipe', easing, duration = 280, onExited, children, ...props }: TransitionProps) {
   const { ref, play, player } = useMotion();
   const [present, setPresent] = useState(show);
   const latestShow = useRef(show); latestShow.current = show;
@@ -84,17 +85,28 @@ export const Transition = /* @__PURE__ */ componentMotion(function Transition({ 
   useLayoutEffect(() => {
     const run = ++generation.current;
     if (!present) return;
-    const opacity = fade({ from: show ? 0 : 1, to: show ? 1 : 0, duration });
-    const movement = effect === 'wipe' ? wipe({ duration, reverse: !show }) : effect === 'slide'
-      ? new Timeline({ duration, tracks: [track('translateX', [{ time: 0, value: show ? -32 : 0 }, { time: duration, value: show ? 0 : 32, easing: 'easeOut' }])] }) : opacity;
+    const opacity = fade({ from: show ? 0 : 1, to: show ? 1 : 0, duration, easing });
+    // Open a narrow horizontal slit, then expand vertically. Close in reverse.
+    const movement = effect === 'shutter' ? new Timeline({ duration, tracks:
+      ['clipLeft', 'clipRight', 'clipTop', 'clipBottom'].map((property, index) => {
+        const slit = index < 2 ? 0 : .46;
+        return track(property, [
+          { time: 0, value: show ? .5 : 0 },
+          { time: duration * (show ? .35 : .65), value: slit, easing: easing ?? 'easeInOut' },
+          { time: duration, value: show ? 0 : .5, easing: easing ?? 'easeInOut' },
+        ]);
+      }),
+    }) : effect === 'wipe' ? wipe({ duration, reverse: !show, easing }) : effect === 'slide'
+      ? new Timeline({ duration, tracks: [track('translateX', [{ time: 0, value: show ? -32 : 0 }, { time: duration, value: show ? 0 : 32, easing: easing ?? 'easeOut' }])] }) : opacity;
     const reset = new Timeline({ duration, tracks: [
-      ...(effect !== 'wipe' ? [track('clipRight', [{ time: 0, value: 0 }])] : []),
+      ...(effect === 'shutter' ? [] : ['clipLeft', 'clipTop', 'clipBottom', ...(effect === 'wipe' ? [] : ['clipRight'])]
+        .map(property => track(property, [{ time: 0, value: 0 }]))),
       ...(effect !== 'slide' ? [track('translateX', [{ time: 0, value: 0 }])] : []),
     ] });
     play(new Sequence().parallel([opacity, movement, reset]).build(), { blend: 'crossfade', blendDuration: Math.min(100, duration), onFinished: () => {
       if (!show && !latestShow.current) afterComponentMotion(ref.current, () => { if (generation.current === run && !latestShow.current) { setPresent(false); exited.current?.(); } });
     } });
     return () => { generation.current++; player.stop(); };
-  }, [present, show, effect, duration, play, player]);
+  }, [present, show, effect, duration, easing, play, player]);
   return <div {...props} ref={ref} hidden={!present} data-ending-style={!show && present ? '' : undefined} {...(!show ? { inert: '' } : {})} aria-hidden={!show || undefined}>{present ? children : null}</div>;
 }, 'transition');

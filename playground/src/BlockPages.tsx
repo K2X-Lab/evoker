@@ -69,16 +69,16 @@ export function Workspace() {
 <KeyHint keys="Enter" action="Confirm" />;` }], props: [['keys / action', 'string or readonly string[] / action text', 'Required'], ['glyph', 'Optional replacement visual with a key-name accessible label', '—']] },
   { id: 'selection-indicator', title: 'SelectionIndicator', description: 'A decorative selection layer that moves independently from content. The caller supplies position, size and active state; it does not select items or handle input.', examples: [{ title: 'Move a selection layer', node: <SelectionDemo />, code: `import { SelectionIndicator } from '@k2x/evoker';
 
-<SelectionIndicator y={48} width="100%" height={40} active />;` }], props: [['x / y / angle / width / height', 'Caller-owned position, rotation and size', '0 / 0 / -2 / 100% / 100%'], ['active', 'Whether the decorative layer is visible', 'true']] },
-  { id: 'transition', title: 'Transition', description: 'Show or hide content with fade, slide or wipe motion. Exiting content becomes inert immediately and stays mounted until playback ends. Reopening interrupts the exit.', examples: [{ title: 'Interrupt entrance and exit', node: <TransitionDemo />, code: `import { useState } from 'react';
+<SelectionIndicator swap={{ enter: 160, exit: 100, overlap: 80 }} y={48} width="100%" height={40} active />;` }], props: [['x / y / angle / width / height', 'Caller-owned position, rotation and size', '0 / 0 / -2 / 100% / 100%'], ['swap', 'Independent enter, exit and overlap in ms, plus easing. Replaces duration.', 'Off'], ['active', 'Whether the decorative layer is visible', 'true']] },
+  { id: 'transition', title: 'Transition', description: 'Show or hide content with fade, slide, wipe or a two-stage shutter. Exiting content becomes inert immediately and stays mounted until playback ends. Reopening interrupts the exit.', examples: [{ title: 'Interrupt entrance and exit', node: <TransitionDemo />, code: `import { useState } from 'react';
 import { Button, Transition } from '@k2x/evoker';
 
 export function Reveal() {
   const [show, setShow] = useState(true);
   return <><Button onClick={() => setShow(value => !value)}>Toggle</Button>
-    <Transition show={show} effect="wipe"><p>Your content.</p></Transition>
+    <Transition show={show} effect="shutter" duration={420}><p>Your content.</p></Transition>
   </>;
-}` }], props: [['show', 'Controlled visibility', 'Required'], ['effect / duration / onExited', 'fade | slide | wipe / milliseconds / exit completion', 'wipe / 280 / —']] },
+}` }], props: [['show', 'Controlled visibility', 'Required'], ['easing', 'Curve name or easing function', 'Effect default'], ['effect / duration / onExited', 'fade | slide | wipe | shutter / milliseconds / exit completion', 'wipe / 280 / —']] },
 ];
 
 export const expressiveBlockPages: Page[] = [
@@ -111,8 +111,8 @@ export function LocalDate() {
   const hour = now.getHours();
   const period = hour < 5 || hour >= 21 ? 'Night' : hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
   const date = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
-  return <DateBadge date={date} period={period} />;
-}` }], props: [['date', 'Valid YYYY-MM-DD calendar date, displayed without timezone drift', 'Required'], ['period / phase / locale', 'Caller-supplied time label / new | half | full moon / date locale', '— / — / en'], ['demo time boundaries', 'Local: Morning 05:00–11:59, Afternoon 12:00–16:59, Evening 17:00–20:59, Night 21:00–04:59', 'Live; manual preview pauses display'], ['phase', 'No moon phase is inferred from date or clock', 'Application-owned']] },
+  return <DateBadge date={date} period={period} periodMotion={{ enter: 240, exit: 140, overlap: 70 }} />;
+}` }], props: [['date', 'Valid YYYY-MM-DD calendar date, displayed without timezone drift', 'Required'], ['periodMotion', 'Enter, exit, overlap (ms) and easing on period changes', 'Off'], ['period / phase / locale', 'Caller-supplied time label / new | half | full moon / date locale', '— / — / en'], ['demo time boundaries', 'Local: Morning 05:00–11:59, Afternoon 12:00–16:59, Evening 17:00–20:59, Night 21:00–04:59', 'Live; manual preview pauses display'], ['phase', 'No moon phase is inferred from date or clock', 'Application-owned']] },
   { id: 'rank-change', title: 'RankChange', description: 'Animate outgoing and incoming values with an independent ring. Rapid changes settle on the newest value; reduced motion shows the final value immediately.', examples: [{ title: 'Gain connection rank', node: <RankDemo />, code: `import { RankChange } from '@k2x/evoker/blocks';
 
 <RankChange label="Connection rank" value={4} />;` }], props: [['label / value', 'Accessible label / finite numeric value', 'Required']] },
