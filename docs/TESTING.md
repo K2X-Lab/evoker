@@ -53,7 +53,9 @@ The core suite covers deterministic motion, timelines, playback, interruption, i
 
 ## GitHub Pages
 
-The Pages workflow builds the app on Node.js 24 and uploads only `playground/dist`. Vite uses relative asset URLs, so the hash-based playground and documentation work under the `/evoker/` repository path. Production preview verification covers asset loading, six curated examples and the complete documentation catalog, the lazy documentation bundle, direct documentation reloads, the release installation command and mobile/desktop overflow. Deployment runs on pushes to `main` and through manual workflow dispatch.
+[CI](../.github/workflows/ci.yml) runs the same verification on pull requests, pushes to `main` and manual dispatches. The package suite builds the playground. Only successful runs on `main` upload `playground/dist` for Pages. Pull requests and manual runs on other refs only test. The deployment job depends on verification and is the only job with Pages and OIDC write permissions.
+
+To redeploy, run **Actions → CI → Run workflow** on `main`. Verification runs again. Main runs queue so a newer push cannot interrupt a deployment in progress. Superseded pull request runs are canceled. Vite uses relative asset URLs for the `/evoker/` repository path. Browser tests exercise the local Vite development server. Publishing to npm remains [manual](PUBLISHING.md).
 
 ## Essentials regression cases
 
