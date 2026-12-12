@@ -37,7 +37,13 @@ try {
   execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...(fromRegistry ? ['--registry=https://registry.npmjs.org/'] : []), ...packages,
     `react@${react19 ? '19' : '18.3.1'}`, `react-dom@${react19 ? '19' : '18.3.1'}`, `@types/react@${react19 ? '19' : '18.3.12'}`, `@types/react-dom@${react19 ? '19' : '18.3.1'}`], { cwd: consumer, stdio: 'pipe' });
   writeFileSync(resolve(consumer, 'index.html'), '<!doctype html><html><body><div id="root"></div><script type="module" src="/main.tsx"></script></body></html>');
+  for (const file of ['Dashboard.tsx', 'Planner.tsx', 'Studio.tsx', 'studio.css']) {
+    writeFileSync(resolve(consumer, file), readFileSync(resolve(root, 'playground/src/templates', file)));
+  }
+  writeFileSync(resolve(consumer, 'tsconfig.json'), JSON.stringify({ compilerOptions: { jsx: 'react-jsx' } }));
   writeFileSync(resolve(consumer, 'main.tsx'), `
+import Dashboard from './Dashboard.js';
+import Planner from './Planner.js';
 import { createRoot } from 'react-dom/client';
 import { Theme, Field, Input, Card, Select, Checkbox, Switch, Slider, PartyPanel, ResultSummary, MessageLog, ActionBar, StatusDialog, CodeBlock } from '@k2x/evoker';
 import type { PartyMember, PartyPanelProps, ResultSummaryProps, MessageLogProps, ActionBarProps, StatusDialogProps, QuestRequirement, CodeBlockProps } from '@k2x/evoker';
@@ -118,7 +124,7 @@ function App() { return <Theme appearance="light"><Card.Root><Card.Header><Card.
 <Parts.StatusDialog open={false} onOpenChange={() => {}} title="Status" description="Saved locally" />
 </section>)}
 </Card.Content></Card.Root></Theme>; }
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<><App /><Dashboard /><Planner /></>);
 `);
   // Compile the exact copyable examples against the independently installed archive.
   let examplesSource;
@@ -200,6 +206,7 @@ for (const gauge of [
 `], { cwd: consumer, stdio: 'pipe' });
   execFileSync(process.execPath, [resolve(root, 'node_modules/vite/bin/vite.js'), 'build'], { cwd: consumer, stdio: 'pipe' });
   const styles = readdirSync(resolve(consumer, 'dist/assets')).filter(name => name.endsWith('.css')).map(name => readFileSync(resolve(consumer, 'dist/assets', name), 'utf8')).join('\n');
+  assert.ok(styles.includes('.studio-planner') && styles.includes('.studio-metrics'), 'Both templates ship their local styles');
   assert.ok(styles.includes('.evoker-input') && styles.includes('.evoker-modal'), 'Consumer must retain the imported primitive stylesheet');
   for (const name of ['party-panel', 'result-summary', 'message-log', 'action-bar', 'status-dialog', 'code-block', 'accordion-trigger', 'collapsible-trigger', 'radio', 'combobox-content', 'popover-content', 'sheet', 'toast-root', 'alert', 'table', 'pagination', 'skeleton', 'empty-root']) {
     assert.ok(styles.includes('.evoker-' + name), 'Consumer must retain composition styling: ' + name);

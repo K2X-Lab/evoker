@@ -7,6 +7,8 @@ import '../../react/src/styles.css';
 import './style.css';
 import { BrandLink } from './Brand.js';
 import { showcase } from './Showcase.js';
+const Dashboard = lazy(() => import('./templates/Dashboard.js'));
+const Planner = lazy(() => import('./templates/Planner.js'));
 const Documentation = lazy(() => import('./Documentation.js').then(module => ({ default: module.Documentation })));
 const menuItems: MenuItem[] = [
   { id: 'components', label: 'Showcase', description: 'Six selected pieces. One visual language.', angle: -4, offset: 4 },
@@ -82,6 +84,17 @@ function Catalog() {
 function App() {
   const [hash,setHash] = useState(() => location.hash);
   useEffect(() => { const change = () => setHash(location.hash); window.addEventListener('hashchange',change); return () => window.removeEventListener('hashchange',change); },[]);
+  const template = hash === '#/templates/dashboard' ? 'Dashboard' : hash === '#/templates/planner' ? 'Planner' : null;
+  useEffect(() => {
+    if (template) {
+      document.title = template + ' — Evoker templates';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [template]);
+  if (template) return <Suspense fallback={<p role="status">Opening template…</p>}>
+    <nav className="template-back"><a href="#/docs/templates">← Templates and source</a></nav>
+    {template === 'Dashboard' ? <Dashboard /> : <Planner />}
+  </Suspense>;
   const docs = hash === '#/docs' || hash.startsWith('#/docs/') || (/^#\/[^/]+$/.test(hash) && hash !== '#/blocks');
   return docs ? <Suspense fallback={<main role="status" className="page-loading">Loading documentation…</main>}><Documentation /></Suspense> : <Catalog />;
 }

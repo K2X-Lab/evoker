@@ -82,3 +82,7 @@ This is a regression screen. It skips disabled controls and cannot verify gradie
 ## Schedule and action blocks
 
 Browser tests exercise month and year boundaries, leap-day navigation, selection, command filtering and dismissal, radial layout and keyboard navigation, disabled actions, rank updates, counter targets and static ripple rings. Package checks verify all six exports from the root and `/blocks` in independent React 18 and 19 projects.
+
+## Application templates
+
+The browser suite checks the dashboard’s keyboard workflow and derived totals, planner creation, time conflicts, editing and deletion, source tabs and both templates at 320, 390 and 1440 pixels. It exercises the theme and reduced-motion controls. Set `EVOKER_SCREENSHOTS` to an existing directory to capture desktop and phone views. The React 18 and 19 consumer checks copy the actual template files into each temporary project, type-check them and bundle both apps with their shared CSS.

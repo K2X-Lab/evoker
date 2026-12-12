@@ -26,7 +26,7 @@ These are development targets. Check the [releases](https://github.com/K2X-Lab/e
 
 ## 1.5 · Application templates
 
-**Planned.** Combine the released components in a keyboard-first dashboard and a calendar planner. Include editable themes, sample data and instructions for connecting application state.
+**Implemented locally.** The [broadcast dashboard and session planner](../playground/src/templates) include editable themes, sample data and state integration notes in Docs → Templates.
 
 - Verify each template from a fresh consumer install with supported React versions, phone and desktop layouts and reduced motion.
 - Keep templates independent of private files and application-specific services.

@@ -158,10 +158,12 @@ export function App() {
   </Theme>;
 }`;
 
+const Templates = lazy(() => import('./Templates.js'));
 const gettingStarted = [
   { id: 'introduction', title: 'Introduction' },
   { id: 'installation', title: 'Installation' },
   { id: 'theming', title: 'Theming' },
+  { id: 'templates', title: 'Templates' },
 ];
 const compactDocumentation = '(max-width: 60rem), (max-height: 32rem)';
 
@@ -223,6 +225,9 @@ export function Documentation() {
     ...(page.props ? [{ id: 'api', title: 'API reference' }] : []),
   ] : pageId === 'motion-studio' ? [
     { id: 'overview', title: 'Motion Studio' }, { id: 'studio-preview', title: 'Live preview' }, { id: 'studio-configuration', title: 'Configuration' }, { id: 'export', title: 'Export configuration' },
+  ] : pageId === 'templates' ? [
+    { id: 'overview', title: 'Overview' }, { id: 'dashboard', title: 'Dashboard' }, { id: 'planner', title: 'Planner' },
+    { id: 'source', title: 'Source files' }, { id: 'data', title: 'Connect your data' },
   ] : pageId === 'installation' ? [
     { id: 'overview', title: 'Installation' }, { id: 'import-theme', title: 'Import the theme' }, { id: 'individual-imports', title: 'Individual imports' }, { id: 'local-archives', title: 'Local archives' },
   ] : pageId === 'theming' ? [
@@ -261,7 +266,7 @@ export function Documentation() {
       </details>
     </aside><main ref={content} tabIndex={-1} id="doc-content" className="doc-content" data-doc-page={pageId}>
       <nav className="doc-breadcrumb" aria-label="Breadcrumb"><a href="#/docs">Documentation</a><span aria-hidden="true">/</span><span>{title}</span></nav>
-      {pageId === 'motion-studio' ? <Suspense fallback={<p role="status">Loading Motion Studio…</p>}><MotionStudio pages={[...pages,...blockPages,...motionPages]} /></Suspense> : page ? <><header id="overview" tabIndex={-1} className="doc-page-header"><p className="doc-eyebrow">{motionPages.includes(page) ? 'Motion' : pages.includes(page) ? 'Primitive' : 'Block'} / React</p><h1>{page.title}</h1><p className="doc-lead">{page.description}</p></header>
+      {pageId === 'templates' ? <Suspense fallback={<p role="status">Loading templates…</p>}><Templates /></Suspense> : pageId === 'motion-studio' ? <Suspense fallback={<p role="status">Loading Motion Studio…</p>}><MotionStudio pages={[...pages,...blockPages,...motionPages]} /></Suspense> : page ? <><header id="overview" tabIndex={-1} className="doc-page-header"><p className="doc-eyebrow">{motionPages.includes(page) ? 'Motion' : pages.includes(page) ? 'Primitive' : 'Block'} / React</p><h1>{page.title}</h1><p className="doc-lead">{page.description}</p></header>
         <a className="edit-motion-link" href={`#/docs/motion-studio?component=${page.id}`}>Edit motion in Motion Studio ↗</a>
         {page.examples[0] && <Preview key={`${page.id}-first`} example={page.examples[0]} />}
         <section id="usage" tabIndex={-1} className="doc-usage"><h2>Usage</h2><Code value={`import { ${page.id === 'dropdown-menu' ? 'DropdownMenu' : page.id === 'badge' ? 'Badge, Separator' : page.title} } from '@k2x/evoker';`} /></section>

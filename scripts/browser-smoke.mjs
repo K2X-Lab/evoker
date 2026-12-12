@@ -1,3 +1,4 @@
+import { runTemplateChecks } from './template-checks.mjs';
 import { runScheduleChecks } from './schedule-checks.mjs';
 import { catalogContrast } from './catalog-contrast.mjs';
 import assert from 'node:assert/strict';
@@ -129,7 +130,7 @@ try {
   await waitFor(() => evaluate(`document.querySelector('#demo-quest-brief [role="progressbar"]').getAttribute('aria-valuenow') === '3'`),'curated quest remains interactive');
   await evaluate(`document.querySelector('.hero-menu [data-id="documentation"]').click()`);
   await waitFor(() => evaluate(`!!document.querySelector('.doc-app')`),'separate docs');
-  const catalogIds = await evaluate(`[...document.querySelectorAll('nav[aria-label="Component pages"] a')].map(item => item.hash.split('/').pop()).filter(id => !['introduction','installation','theming','motion-studio'].includes(id))`);
+  const catalogIds = await evaluate(`[...document.querySelectorAll('nav[aria-label="Component pages"] a')].map(item => item.hash.split('/').pop()).filter(id => !['introduction','installation','theming','templates','motion-studio'].includes(id))`);
   assert.ok(catalogIds.length >= 50, 'documentation retains the full catalog independently of featured examples');
   await evaluate(`location.hash = ''`);
   await waitFor(() => evaluate(`!!document.querySelector('.catalog')`),'return to curated front page');
@@ -145,6 +146,7 @@ try {
     await evaluate(`location.hash = ${JSON.stringify('#/docs/' + id)}`);
     await waitFor(() => evaluate(`document.querySelector('[data-doc-page]')?.getAttribute('data-doc-page') === ${JSON.stringify(id.split('?')[0])}`), `documentation route ${id}`);
   };
+  await runTemplateChecks({ route, evaluate, key, waitFor, send, click });
   await runScheduleChecks({ route, evaluate, key, waitFor, send, click });
   await route('date-badge');
   for (const [time, period] of [['04:59', 'Night'], ['05:00', 'Morning'], ['11:59', 'Morning'], ['12:00', 'Afternoon'], ['16:59', 'Afternoon'], ['17:00', 'Evening'], ['20:59', 'Evening'], ['21:00', 'Night']]) {
@@ -211,6 +213,8 @@ try {
   })()`), true, 'portal inherits the edited surface and readable highlight');
   await key('Escape', 'Escape', 27);
   await waitFor(() => evaluate(`document.activeElement.getAttribute('aria-label') === 'Reminder'`), 'custom portal restores focus');
+  // Optional screenshot passes can leave a desktop viewport active.
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   for (const id of catalogIds) {
     await route(id);
     if (id === 'radial-menu') assert.equal(await evaluate(`getComputedStyle(document.querySelector('.evoker-radial .evoker-menu-item')).position`), 'relative', 'narrow list fallback');

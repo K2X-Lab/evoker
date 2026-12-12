@@ -49,6 +49,7 @@ Open the URL printed by Vite:
 
 - `/` opens **Evoker Blocks & Motion**, the standalone interactive front page.
 - `/#/docs` opens **documentation**, including installation, theming, Motion Studio and the full component catalog.
+- `/#/docs/templates` provides the 1.5 workspace templates, copyable source files and notes on connecting your data. Open the [dashboard](playground/src/templates/Dashboard.tsx) at `/#/templates/dashboard` or the [planner](playground/src/templates/Planner.tsx) at `/#/templates/planner`. Both keep changes in memory.
 
 The opening menu is keyboard-ready. Click a demo or Tab into it; arrows navigate, Enter/Space activates and Escape goes back. Native inputs, sliders, selects, nested menus and modal focus retain their own behavior.
 
