@@ -2,13 +2,13 @@
 
 Evoker's engine-independent TypeScript motion and input core. It has no React, DOM or runtime dependencies.
 
-## Install the beta
+## Install
 
 ```sh
-npm install @k2x/evoker-core@beta
+npm install @k2x/evoker-core
 ```
 
-The beta API may change before 1.0. The package ships ESM and TypeScript declarations.
+The 1.x release line preserves compatible public APIs. The package ships ESM and TypeScript declarations.
 
 ```ts
 import { Timeline, track } from '@k2x/evoker-core';

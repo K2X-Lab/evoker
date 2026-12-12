@@ -1,6 +1,6 @@
 {
   "name": "@k2x/evoker",
-  "version": "0.1.0-beta.1",
+  "version": "1.0.0",
   "description": "Angular React component toolkit powered by the Evoker motion core",
   "type": "module",
   "main": "./dist/index.js",
@@ -35,6 +35,10 @@
     "./blocks": {
       "types": "./dist/blocks.d.ts",
       "import": "./dist/blocks.js"
+    },
+    "./motion": {
+      "types": "./dist/motion-entry.d.ts",
+      "import": "./dist/motion-entry.js"
     }
   },
   "files": [
@@ -48,12 +52,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
-    "react": ">=18.0.0",
-    "react-dom": ">=18.0.0"
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@k2x/evoker-core": "^0.1.0-beta.1"
+    "@k2x/evoker-core": "^1.0.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
@@ -74,6 +78,6 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/",
-    "tag": "beta"
+    "tag": "latest"
   }
 }

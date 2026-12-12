@@ -2,15 +2,15 @@
 
 Evoker is an MIT-licensed React UI toolkit: original angular surfaces, themed controls, independent motion and application-owned content.
 
-## Install the beta
+## Install
 
 In an existing React 18 or 19 application:
 
 ```sh
-npm install @k2x/evoker@beta
+npm install @k2x/evoker
 ```
 
-React and React DOM are peer dependencies. npm installs the matching Evoker core and Base UI dependencies automatically. The beta API may change before 1.0.
+React and React DOM are peer dependencies. npm installs the matching Evoker core and Base UI dependencies automatically. The 1.x release line preserves compatible public APIs.
 
 Import the stylesheet once in your application entry or root layout:
 
@@ -27,8 +27,12 @@ export function App() {
 
 Use `@k2x/evoker/blocks` for CodeBlock, QuestBrief, PartyPanel and other compositions. Smaller entries also include `/button`, `/theme`, `/controls`, `/dialog` and `/tabs`. With Next.js, interactive usage belongs behind a client boundary and the stylesheet belongs in the root layout.
 
-Additional components include Accordion, Collapsible, RadioGroup, Combobox, Popover, Sheet, Toast, Alert, Table, Pagination, Skeleton and Empty. All use the existing theme tokens and stylesheet. RadioGroup and Combobox are also exported from `/controls`. Application code owns data and async operations. These components are included in `0.1.0-beta.1`.
+Additional components include Accordion, Collapsible, RadioGroup, Combobox, Popover, Sheet, Toast, Alert, Table, Pagination, Skeleton and Empty. All use the existing theme tokens and stylesheet. RadioGroup and Combobox are also exported from `/controls`. Application code owns data and async operations. These components are included in `1.0.0`.
 
 The package includes ESM, TypeScript declarations, CSS and the MIT license. It contains original code and geometry; no game artwork, fonts, keys or private research are distributed.
 
 [Source and documentation](https://github.com/K2X-Lab/evoker) · [Block contracts](https://github.com/K2X-Lab/evoker/blob/main/docs/EXPANDED_COMPONENTS.md) · [Contributing](https://github.com/K2X-Lab/evoker/blob/main/CONTRIBUTING.md) · [MIT license](https://github.com/K2X-Lab/evoker/blob/main/LICENSE)
+
+## Motion
+
+The root and `/motion` entries export `Motion`, `Presence`, `Stagger`, `Reveal`, `MotionText` and `CountUp`, together with the existing motion hooks, `Animated` and `Transition`. Motion components preserve refs, native attributes and reduced-motion preferences. The DOM-free engine remains in `@k2x/evoker-core`.

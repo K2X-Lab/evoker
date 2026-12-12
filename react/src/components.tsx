@@ -74,6 +74,7 @@ export interface TransitionProps extends HTMLAttributes<HTMLDivElement> {
 export function Transition({ show, effect = 'wipe', duration = 280, onExited, children, ...props }: TransitionProps) {
   const { ref, play, player } = useMotion();
   const [present, setPresent] = useState(show);
+  const latestShow = useRef(show); latestShow.current = show;
   const exited = useRef(onExited);
   exited.current = onExited;
   useLayoutEffect(() => { if (show) setPresent(true); }, [show]);
@@ -87,7 +88,7 @@ export function Transition({ show, effect = 'wipe', duration = 280, onExited, ch
       ...(effect !== 'slide' ? [track('translateX', [{ time: 0, value: 0 }])] : []),
     ] });
     play(new Sequence().parallel([opacity, movement, reset]).build(), { blend: 'crossfade', blendDuration: Math.min(100, duration), onFinished: () => {
-      if (!show) { setPresent(false); exited.current?.(); }
+      if (!show && !latestShow.current) { setPresent(false); exited.current?.(); }
     } });
     return () => player.stop();
   }, [present, show, effect, duration, play, player]);

@@ -317,3 +317,8 @@
 .evoker-code-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 12px 16px; border-top: 1px solid var(--evoker-border); font-size: .65rem; line-height: 1.6; overflow-wrap: anywhere; }
 .evoker-code-footer > span:first-child { font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: var(--evoker-accent); }
 @media (forced-colors: active) { .evoker-code-line[data-highlighted] { border-left-color: Highlight; } }
+
+.evoker-motion { min-width: 0; }
+.evoker-motion-word { display: inline-block; white-space: pre; }
+.evoker-motion-text { white-space: pre-wrap; }
+.evoker-motion-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

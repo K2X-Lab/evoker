@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { runResponsiveChecks } from './responsive-checks.mjs';
 import { runDocumentationChecks } from './documentation-checks.mjs';
+import { runMotionBrowserChecks } from './motion-browser-checks.mjs';
 import { runEssentialsBrowserChecks } from './essentials-browser-checks.mjs';
 
 // Uses an installed Chromium browser and the native DevTools protocol; no test runtime dependency.
@@ -204,7 +205,7 @@ try {
   await click('Replay menu');
   await waitFor(() => evaluate(`document.querySelector('.evoker-menu-item').style.opacity === '1'`), 'reduced motion menu');
   const catalogIds = await evaluate(`[...document.querySelectorAll('.component-index button')].map(button => button.dataset.componentId)`);
-  assert.equal(catalogIds.length, 39, 'all existing blocks and twelve essentials are present on the front page');
+  assert.equal(catalogIds.length, 45, 'all existing components and six motion components are present');
   assert.equal(new Set(catalogIds).size, catalogIds.length, 'catalog entries retain unique identities');
   await evaluate(`document.querySelector('#demo-code-block pre').focus()`);
   await key('ArrowRight', 'ArrowRight', 39);
@@ -272,12 +273,14 @@ try {
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/composition-checks.tsx'))}).then(module => module.runCompositionChecks())`));
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/code-block-checks.tsx'))}).then(module => module.runCodeBlockChecks())`));
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/essentials-checks.tsx'))}).then(module => module.runEssentialsChecks())`));
+  console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/motion-checks.tsx'))}).then(module => module.runMotionChecks())`));
   const route = async (id) => {
     await evaluate(`location.hash = ${JSON.stringify('#/docs/' + id)}`);
     await waitFor(() => evaluate(`document.querySelector('[data-doc-page]')?.getAttribute('data-doc-page') === ${JSON.stringify(id)}`), `documentation route ${id}`);
   };
   await runDocumentationChecks({ send, evaluate, waitFor, key, route });
   await runEssentialsBrowserChecks({ send, evaluate, waitFor, key, route });
+  await runMotionBrowserChecks({ send, evaluate, waitFor, key, route });
   for (const id of catalogIds) {
     await route(id);
     assert.equal(await evaluate(`!!document.querySelector('.doc-api') && !document.querySelector('.catalog')`), true, `documentation covers playground component ${id}`);
@@ -286,7 +289,7 @@ try {
   }
   for (const id of ['installation', 'input', 'textarea', 'field', 'checkbox', 'switch', 'select', 'slider', 'dialog', 'tabs', 'card', 'badge', 'tooltip', 'dropdown-menu', 'theming', 'button']) await route(id);
   await route('installation');
-  assert.equal(await evaluate(`[...document.querySelectorAll('.doc-content code')].some(code => code.textContent.includes('npm install @k2x/evoker@beta'))`), true, 'installation documents the npm beta command');
+  assert.equal(await evaluate(`[...document.querySelectorAll('.doc-content code')].some(code => code.textContent.includes('npm install @k2x/evoker'))`), true, 'installation documents the stable npm command');
   assert.equal(await evaluate(`document.querySelector('#local-archives')?.textContent`), 'Build local archives', 'installation retains the contributor archive alternative');
   await route('theming');
   await chooseOption('Documentation motion', 2);

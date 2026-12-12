@@ -6,17 +6,25 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
+const react19 = process.argv.includes('--react19');
+const reactMajor = react19 ? '19' : '18';
 const fromRegistry = process.argv.includes('--registry');
 const consumer = mkdtempSync(resolve(tmpdir(), 'evoker-consumer-'));
 try {
   const core = JSON.parse(readFileSync(resolve(root, 'core/package.json')));
   const ui = JSON.parse(readFileSync(resolve(root, 'react/package.json')));
   writeFileSync(resolve(consumer, 'package.json'), JSON.stringify({ name: 'evoker-independent-consumer', private: true, type: 'module', version: '0.0.0' }));
-  const packages = fromRegistry ? [`${ui.name}@beta`] : [
+  if (fromRegistry) {
+    for (const manifest of [core, ui]) {
+      const tagged = execFileSync('npm', ['view', `${manifest.name}@${manifest.publishConfig.tag}`, 'version', '--json', '--registry=https://registry.npmjs.org/', '--prefer-online'], { encoding: 'utf8' });
+      assert.equal(JSON.parse(tagged), manifest.version, 'Release tag must resolve to the intended version');
+    }
+  }
+  const packages = fromRegistry ? [`${ui.name}@${ui.version}`] : [
     resolve(root, `artifacts/npm/k2x-evoker-core-${core.version}.tgz`), resolve(root, `artifacts/npm/k2x-evoker-${ui.version}.tgz`),
   ];
   execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...(fromRegistry ? ['--registry=https://registry.npmjs.org/'] : []), ...packages,
-    'react@18.3.1', 'react-dom@18.3.1', '@types/react@18.3.12', '@types/react-dom@18.3.1'], { cwd: consumer, stdio: 'pipe' });
+    `react@${react19 ? '19' : '18.3.1'}`, `react-dom@${react19 ? '19' : '18.3.1'}`, `@types/react@${react19 ? '19' : '18.3.12'}`, `@types/react-dom@${react19 ? '19' : '18.3.1'}`], { cwd: consumer, stdio: 'pipe' });
   writeFileSync(resolve(consumer, 'index.html'), '<!doctype html><html><body><div id="root"></div><script type="module" src="/main.tsx"></script></body></html>');
   writeFileSync(resolve(consumer, 'main.tsx'), `
 import { createRoot } from 'react-dom/client';
@@ -30,6 +38,9 @@ import type { PartyGauge, ResultMetric, ResultReward, MessageLogEntry, ActionBar
 import { Accordion, Collapsible, RadioGroup, Combobox, Popover, Sheet, Toast, Alert, Table, Pagination, Skeleton, Empty } from '@k2x/evoker';
 import { RadioGroup as ControlRadioGroup, Combobox as ControlCombobox } from '@k2x/evoker/controls';
 import type { PaginationLinkProps, SheetContentProps, AlertProps } from '@k2x/evoker';
+import { Motion, Presence, Stagger, Reveal, MotionText, CountUp, Animated, useMotion } from '@k2x/evoker/motion';
+import type { MotionProps, MotionPose, PresenceProps, StaggerProps, RevealProps, MotionTextProps, CountUpProps } from '@k2x/evoker/motion';
+import { Motion as RootMotion } from '@k2x/evoker';
 import '@k2x/evoker/styles.css';
 const destinations = [{ value: 'north', label: 'North' }];
 const gauges: readonly PartyGauge[] = [{ id: 'health', label: 'Health', value: 75 }];
@@ -44,6 +55,11 @@ const variants = [
   { PartyPanel: BlockPartyPanel, ResultSummary: BlockResultSummary, MessageLog: BlockMessageLog, ActionBar: BlockActionBar, StatusDialog: BlockStatusDialog },
 ];
 function App() { return <Theme appearance="light"><Card.Root><Card.Header><Card.Title>Independent consumer</Card.Title></Card.Header><Card.Content>
+<Motion initial={{ opacity: 0 }} animate={{ opacity: 1 }}><CountUp value={1200} /></Motion>
+<RootMotion initial={false} animate={{ translateX: 12 }}>Root export</RootMotion>
+<Presence show><button>Present</button></Presence>
+<Stagger><Stagger.Item index={0}>First</Stagger.Item></Stagger>
+<Reveal><MotionText text="Ready to launch" /></Reveal>
 <Accordion.Root defaultValue={[1]} onValueChange={values => values.forEach(value => value.toFixed())}><Accordion.Item value={1}><Accordion.Header><Accordion.Trigger className={state => state.open ? 'open' : 'closed'}>Details</Accordion.Trigger></Accordion.Header><Accordion.Content>Ready</Accordion.Content></Accordion.Item></Accordion.Root>
 <Collapsible.Root><Collapsible.Trigger>More</Collapsible.Trigger><Collapsible.Content>Details</Collapsible.Content></Collapsible.Root>
 <RadioGroup.Root name="mode" defaultValue="one" onValueChange={value => value.toUpperCase()}><RadioGroup.Item value="one" aria-label="One"><RadioGroup.Indicator /></RadioGroup.Item></RadioGroup.Root>
@@ -79,7 +95,7 @@ function App() { return <Theme appearance="light"><Card.Root><Card.Header><Card.
 createRoot(document.getElementById('root')!).render(<App />);
 `);
   // Compile the exact copyable examples against the independently installed archive.
-  const examplesSource = ts.createSourceFile('EssentialsPages.tsx', readFileSync(resolve(root, 'playground/src/EssentialsPages.tsx'), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let examplesSource;
   const exampleFiles = [];
   function collectExamples(node) {
     if (ts.isPropertyAssignment(node) && node.name.getText(examplesSource) === 'code' && (ts.isStringLiteral(node.initializer) || ts.isNoSubstitutionTemplateLiteral(node.initializer))) {
@@ -89,8 +105,11 @@ createRoot(document.getElementById('root')!).render(<App />);
     }
     ts.forEachChild(node, collectExamples);
   }
-  collectExamples(examplesSource);
-  assert.equal(exampleFiles.length, 12, 'Every essential must provide a copyable example');
+  for (const file of ['EssentialsPages.tsx', 'MotionPages.tsx']) {
+    examplesSource = ts.createSourceFile(file, readFileSync(resolve(root, 'playground/src', file), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    collectExamples(examplesSource);
+  }
+  assert.equal(exampleFiles.length, 19, 'Every essential and motion component must provide a copyable example');
   execFileSync(process.execPath, [resolve(root, 'node_modules/typescript/bin/tsc'), '--noEmit', '--jsx', 'react-jsx', '--module', 'ESNext', '--moduleResolution', 'bundler', '--target', 'ES2020', '--lib', 'ES2020,DOM', '--strict', '--skipLibCheck', 'main.tsx', ...exampleFiles], { cwd: consumer, stdio: 'pipe' });
   execFileSync(process.execPath, ['--input-type=module', '-e', `
 import assert from 'node:assert/strict';
@@ -99,6 +118,21 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Accordion, Collapsible, RadioGroup, Combobox, Popover, Sheet, Toast, Alert, Table, Pagination, Skeleton, Empty } from '@k2x/evoker';
 for (const component of [Accordion.Root, Collapsible.Root, RadioGroup.Root, Combobox.Root, Popover.Root, Sheet.Root, Toast.Provider]) assert.ok(component);
 assert.equal(typeof Toast.createToastManager, 'function');
+const motion = await import('@k2x/evoker/motion');
+const motionRoot = await import('@k2x/evoker');
+for (const name of ['Motion', 'Presence', 'Stagger', 'Reveal', 'MotionText', 'CountUp']) assert.equal(motion[name], motionRoot[name]);
+assert.ok(renderToStaticMarkup(createElement(motion.Motion, { initial: { opacity: 0 }, animate: { opacity: 1 } }, 'Visible')).includes('opacity:1'));
+assert.equal(renderToStaticMarkup(createElement(motion.Presence, { show: false }, 'Absent')), '');
+assert.ok(renderToStaticMarkup(createElement(motion.Reveal, null, 'Visible without JavaScript')).includes('opacity:1'));
+assert.ok(renderToStaticMarkup(createElement(motion.MotionText, { text: 'Keep  whitespace' })).includes('Keep  whitespace'));
+assert.ok(renderToStaticMarkup(createElement(motion.CountUp, { value: 1234 })).includes('1,234'));
+for (const value of [NaN, Infinity]) assert.throws(() => renderToStaticMarkup(createElement(motion.CountUp, { value })), /finite/);
+assert.throws(() => renderToStaticMarkup(createElement(motion.Motion, { animate: { opacity: NaN } })), /Invalid motion/);
+assert.throws(() => renderToStaticMarkup(createElement(motion.Stagger.Item, { index: -1 })), /non-negative/);
+assert.throws(() => renderToStaticMarkup(createElement(motion.Motion, { animate: {}, duration: -1 })), /non-negative/);
+assert.throws(() => renderToStaticMarkup(createElement(motion.Reveal, { threshold: 2 })), /threshold/);
+assert.throws(() => renderToStaticMarkup(createElement(motion.Reveal, { from: { opacity: NaN } })), /Invalid motion/);
+
 assert.ok(renderToStaticMarkup(createElement(Alert.Root, null, createElement(Alert.Title, null, 'Ready'))).includes('role="status"'));
 assert.ok(renderToStaticMarkup(createElement(Table.Root, null, createElement(Table.Body, null, createElement(Table.Row, null, createElement(Table.Cell, null, 'Record'))))).includes('<table'));
 assert.ok(renderToStaticMarkup(createElement(Pagination.Link, { href: '/next', disabled: true }, 'Next')).includes('aria-disabled="true"'));
@@ -137,10 +171,10 @@ for (const gauge of [
     const manifest = JSON.parse(readFileSync(resolve(directory, 'package.json')));
     assert.equal(manifest.version, name === 'core' ? core.version : ui.version, 'Consumer must install the expected release versions');
     assert.equal(manifest.license, 'MIT');
-    assert.ok(readFileSync(resolve(directory, 'README.md'), 'utf8').includes(`npm install ${manifest.name}@beta`), 'Consumer must receive package-specific installation instructions');
+    assert.ok(readFileSync(resolve(directory, 'README.md'), 'utf8').includes(`npm install ${manifest.name}`), 'Consumer must receive package-specific installation instructions');
     assert.equal(readFileSync(resolve(directory, 'dist/LICENSE'), 'utf8'), readFileSync(resolve(root, 'LICENSE'), 'utf8'), 'Consumer must receive the project license');
   }
-  console.log(`Independent consumer passed: ${fromRegistry ? 'public beta installed from npm, including the resolved core dependency' : 'archives installed outside workspace'}; root/subpath imports, declarations, stylesheet and production build. No workspace aliases.`);
+  console.log(`Independent React ${reactMajor} consumer passed: ${fromRegistry ? 'public release installed from npm, including the resolved core dependency' : 'archives installed outside workspace'}; root/subpath imports, declarations, stylesheet and production build. No workspace aliases.`);
 } catch (error) {
   if (error.stdout) console.error(error.stdout.toString());
   if (error.stderr) console.error(error.stderr.toString());

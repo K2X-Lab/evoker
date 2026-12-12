@@ -22,7 +22,7 @@ export class CssRenderer implements Renderer {
     if (updates.color !== undefined) style.color = updates.color;
     if (['clipTop', 'clipRight', 'clipBottom', 'clipLeft'].some((key) => key in updates)) {
       const percent = (value = 0) => `${Math.max(0, Math.min(1, value)) * 100}%`;
-      style.clipPath = `inset(${percent(p.clipTop)} ${percent(p.clipRight)} ${percent(p.clipBottom)} ${percent(p.clipLeft)})`;
+      style.clipPath = [p.clipTop, p.clipRight, p.clipBottom, p.clipLeft].every(value => !value) ? 'none' : `inset(${percent(p.clipTop)} ${percent(p.clipRight)} ${percent(p.clipBottom)} ${percent(p.clipLeft)})`;
     }
   }
   remove(id: string): void { this.nodes.delete(id); }

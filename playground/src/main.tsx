@@ -10,6 +10,7 @@ import { legacyBlockPages, expressiveBlockPages } from './BlockPages.js';
 import { compositionPages } from './CompositionPages.js';
 import { PanelDemo } from './BlockDemos.js';
 import { BrandLink } from './Brand.js';
+import { motionPages } from './MotionPages.js';
 import { essentialsPages } from './EssentialsPages.js';
 import { SelectControl } from './SelectControl.js';
 
@@ -34,8 +35,10 @@ const componentItems = [
   ...expressiveBlockPages.map(page => [page.title, page.examples[0]!.code, page.description, page.id] as const),
   ...compositionPages.map(page => [page.title, page.examples[0]!.code, page.description, page.id] as const),
   ...essentialsPages.map(page => [page.title, page.examples[0]!.code, page.description, page.id] as const),
+  ...motionPages.map(page => [page.title, page.examples[0]!.code, page.description, page.id] as const),
 ] as const;
 
+const demoId = (id: string) => id === 'motion' ? 'demo-motion-component' : `demo-${id}`;
 const interactive = 'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
 function controlsWithin(element: HTMLElement) {
   return [...element.querySelectorAll<HTMLElement>(interactive)].filter(control => !control.matches(':disabled, [aria-disabled="true"]') && !control.closest('[hidden], [inert], .specimen-label') && control.getClientRects().length > 0);
@@ -59,7 +62,7 @@ function Catalog() {
   const inspect = (index: number) => { setSelected(index); setNotice(`${componentItems[index]![0]} API selected`); };
   const enterDemo = (index: number) => {
     inspect(index);
-    const demo = document.getElementById(`demo-${componentItems[index]![3]}`);
+    const demo = document.getElementById(demoId(componentItems[index]![3]));
     demo?.scrollIntoView({ behavior: 'instant', block: 'center' });
     focusWithin(demo);
   };
@@ -84,7 +87,7 @@ function Catalog() {
   const trackDemoFocus = (target: EventTarget) => {
     if (!(target instanceof HTMLElement) || !canvas.current?.contains(target)) return;
     const demo = target.closest<HTMLElement>('.specimen');
-    const index = componentItems.findIndex(item => `demo-${item[3]}` === demo?.id);
+    const index = componentItems.findIndex(item => demoId(item[3]) === demo?.id);
     if (index >= 0 && index !== selected) inspect(index);
   };
   const keyboard = (event: KeyboardEvent<HTMLElement>) => {
@@ -111,7 +114,7 @@ function Catalog() {
   return <EvokerProvider reducedMotion={reduced}>
     <div className="catalog">
       <a className="skip" href="#components" onClick={() => choose(menuItems[0]!)}>Skip to components</a>
-      <header className="site-header"><BrandLink onClick={() => focusWithin(document.getElementById('demo-menu'))} /><nav aria-label="Main"><a href="#components" onClick={() => choose(menuItems[0]!)}>Components <sup>{componentItems.length}</sup></a><a href="#motion" onClick={() => choose(menuItems[1]!)}>Motion</a><a href="#foundations" onClick={() => choose(menuItems[2]!)}>Foundations</a><a href="#/docs">Docs ↗</a><a href="https://github.com/K2X-Lab/evoker" target="_blank" rel="noopener noreferrer">View source ↗</a></nav><span className="release">REACT / 0.1</span></header>
+      <header className="site-header"><BrandLink onClick={() => focusWithin(document.getElementById('demo-menu'))} /><nav aria-label="Main"><a href="#components" onClick={() => choose(menuItems[0]!)}>Components <sup>{componentItems.length}</sup></a><a href="#motion" onClick={() => choose(menuItems[1]!)}>Motion</a><a href="#foundations" onClick={() => choose(menuItems[2]!)}>Foundations</a><a href="#/docs">Docs ↗</a><a href="https://github.com/K2X-Lab/evoker" target="_blank" rel="noopener noreferrer">View source ↗</a></nav><span className="release">REACT / 1.0</span></header>
       <main ref={canvas} className="playground-canvas" aria-label="Interactive playground" onClick={focusArea} onFocusCapture={event => trackDemoFocus(event.target)} onKeyDown={keyboard}>
         <div className="canvas-guide"><strong>Evoker Blocks &amp; Motion</strong><span>Click a demo or Tab into it · Arrows navigate · Enter selects · Esc goes back</span></div>
         <section tabIndex={-1} data-playground-area="hero" className="hero" aria-labelledby="hero-title">
@@ -156,6 +159,9 @@ function Catalog() {
         <section tabIndex={-1} data-playground-area="motion" id="motion" className="motion-section" aria-labelledby="motion-title"><div className="section-heading"><div><p className="micro">02 / CHOREOGRAPHY</p><h2 id="motion-title">FEEL THE<br /><em>CHANGE.</em></h2></div><p>One timeline core.<br />Separate tracks. Interruptible playback.</p></div>
           <div id="demo-transition" tabIndex={-1} className="motion-layout"><div className="motion-controls"><SelectControl label="Transition" value={effect} onValueChange={value => setEffect(value as typeof effect)} options={[{ value: 'wipe', label: 'Mask / wipe' }, { value: 'slide', label: 'Slide' }, { value: 'fade', label: 'Fade' }]} /><Button onClick={() => setVisible(value => !value)}>{visible ? 'Exit panel' : 'Enter panel'}</Button><Button variant="ghost" onClick={() => setReplay(value => value + 1)}>Replay menu</Button><SelectControl label="Motion preference" value={String(reduced)} onValueChange={value => setReduced(value === 'system' ? 'system' : value === 'true')} options={[{ value: 'system', label: 'Use system preference' }, { value: 'true', label: 'Reduce motion' }, { value: 'false', label: 'Full motion' }]} /></div>
             <div className="transition-stage"><span className="stage-number" aria-hidden="true">09</span><Transition show={visible} effect={effect} duration={420} className="transition-example"><Panel title="Always in motion." eyebrow="Transition / live" tone="light"><p>A shape enters. A cursor arrives. Content follows.<br />Every part keeps its own rhythm.</p><span className="panel-arrow" aria-hidden="true">↗</span></Panel></Transition></div></div>
+          <div className="motion-examples">{motionPages.map((page, index) => <article key={page.id} id={demoId(page.id)} tabIndex={-1} className="specimen specimen-wide">
+            <div className="specimen-label"><span>{index + 40} / {page.title}</span><a href={`#/docs/${page.id}`}>Docs ↗</a></div>{page.examples[0]!.node}
+          </article>)}</div>
         </section>
 
         <section tabIndex={-1} data-playground-area="foundations" id="foundations" className="foundations" aria-labelledby="foundations-title"><div className="section-heading"><div><p className="micro">03 / FOUNDATIONS</p><h2 id="foundations-title">FIVE COLORS.<br /><em>FULL EXPRESSION.</em></h2></div><p>Original CSS geometry.<br />System typography. No image requests.</p></div><div className="swatches">{['#6d9ac7', '#1269cc', '#51eefc', '#ffffff', '#303030'].map((color, index) => <div key={color} style={{ background: color, color: index === 1 || index === 4 ? '#ffffff' : '#303030' }}><span>0{index + 1}</span><strong>{['Sky', 'Blue', 'Cyan', 'White', 'Ink'][index]}</strong><code>{color}</code></div>)}</div><p className="foundation-note">Original composition and motion. Browser interactions and timing are authored for this toolkit; exact game behavior remains unverified.</p></section>

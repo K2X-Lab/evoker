@@ -18,3 +18,4 @@ export * from './disclosures.js';
 export * from './Toast.js';
 export * from './display.js';
 export * from './Pagination.js';
+export * from './MotionComponents.js';

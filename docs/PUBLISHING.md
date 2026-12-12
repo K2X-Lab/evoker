@@ -1,23 +1,10 @@
-# Publishing an Evoker beta
+# Publishing Evoker
 
-The first organization release, `0.1.0-beta.1`, is published for `@k2x/evoker-core` and `@k2x/evoker` under the `beta` tag. Registry metadata, archive integrity and the fresh consumer check passed on November 16, 2026.
+The 1.0.0 release candidate includes the six motion components. Do not announce stable availability until both registry records, archive integrity and fresh consumer checks pass. The existing 0.1.0-beta.1 releases remain available under `beta`.
 
-For future releases, choose an unused version and update the versioned archive paths below; published versions cannot be overwritten. Publish core first, then React, and verify both packages before announcing availability.
+## Prepare
 
-## Account and scope
-
-Sign in through npm's browser flow:
-
-```sh
-npm login --auth-type=web --registry=https://registry.npmjs.org/
-npm whoami --registry=https://registry.npmjs.org/
-```
-
-The packages use the `@k2x` organization scope. The signed-in publisher must be an owner or authorized team member of that npm organization. Existing `@kartikeyak/evoker` and `@kartikeyak/evoker-core` packages remain available for existing applications; new organization releases use `@k2x`. Keep tokens and one-time passwords out of Git and chat.
-
-## Verify the release
-
-Use Node.js 24. Keep workspace versions and the lockfile synchronized; the React package must depend on the compatible core release. Run:
+Use Node.js 24. Keep all workspace versions and the lockfile synchronized. React's dependency on core must match the intended compatible release. Choose an unused version; published versions cannot be overwritten.
 
 ```sh
 npm ci
@@ -27,26 +14,35 @@ npm run test:browser
 npm run test:package
 ```
 
-The package check builds both archives and installs them into an isolated consumer. Archives contain only package metadata, their README and built outputs, including the MIT license. Private research is excluded. Review the exact archives with `npm publish --dry-run` before uploading.
+The package suite builds archives and verifies independent React 18 and React 19 consumers, copyable examples, root/subpath imports, SSR, CSS and license delivery. Only package metadata, README and built outputs belong in archives. Review each exact archive with `npm publish --dry-run`.
 
-## Publish and confirm
+## Authenticate and publish
 
-With explicit user authorization to publish, upload the tested core archive first, then the React archive. npm may require additional browser or two-factor authentication.
+The publisher must have access to the `@k2x` npm organization. Keep tokens and one-time passwords out of Git and chat. Run from the repository root:
 
 ```sh
-npm publish artifacts/npm/k2x-evoker-core-0.1.0-beta.1.tgz --access public --tag beta --registry=https://registry.npmjs.org/
-npm publish artifacts/npm/k2x-evoker-0.1.0-beta.1.tgz --access public --tag beta --registry=https://registry.npmjs.org/
+npm login --auth-type=web --registry=https://registry.npmjs.org/
+npm whoami --registry=https://registry.npmjs.org/
 
-npm view @k2x/evoker-core@0.1.0-beta.1 version dist.integrity --json
-npm view @k2x/evoker@0.1.0-beta.1 version dist.integrity dependencies --json
+npm publish artifacts/npm/k2x-evoker-core-1.0.0.tgz --dry-run --access public --tag latest
+npm publish artifacts/npm/k2x-evoker-1.0.0.tgz --dry-run --access public --tag latest
+
+npm publish artifacts/npm/k2x-evoker-core-1.0.0.tgz --access public --tag latest
+npm publish artifacts/npm/k2x-evoker-1.0.0.tgz --access public --tag latest
+```
+
+Publish core first and wait until its version is visible before publishing React. Complete any required browser authentication. An accepted upload may take several minutes to propagate; do not republish it or bump versions merely because an immediate query returns 404. Leave the existing `beta` tags intact.
+
+## Verify and announce
+
+```sh
+npm view @k2x/evoker-core@1.0.0 version dist.integrity --json
+npm view @k2x/evoker@1.0.0 version dist.integrity dependencies --json
 npm view @k2x/evoker-core dist-tags --json
 npm view @k2x/evoker dist-tags --json
-```
-
-Verify both version records and beta tags, compare registry integrity with the tested archives, then install `@k2x/evoker@beta` in a fresh consumer without local archive overrides. Update the README and installation page only after those checks pass. Do not use the `latest` tag for this beta. No automated publication or website deployment is configured by this process.
-
-The fresh-registry installation check reuses the isolated consumer:
-
-```sh
 npm run test:registry
 ```
+
+Compare registry SHA-512 integrity with the tested archives. The registry consumer checks the configured tag against the intended manifest version, installs that exact React release with its resolved core dependency and verifies React 18 and React 19 consumers. Only then update availability notices and announce the release.
+
+For subsequent releases, update versions and archive paths before repeating this process. This procedure does not configure automatic npm publication. Pushing the documentation to main triggers the existing Pages deployment.

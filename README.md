@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/K2X-Lab/evoker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/K2X-Lab/evoker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1269cc)](LICENSE)
-![Beta 0.1](https://img.shields.io/badge/status-beta_0.1-51eefc?labelColor=303030)
+![1.0 release candidate](https://img.shields.io/badge/status-1.0_candidate-51eefc?labelColor=303030)
 [![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
 [![React 18+](https://img.shields.io/badge/React-18%2B-61dafb?logo=react&logoColor=303030)](react/package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)](tsconfig.base.json)
@@ -30,7 +30,7 @@ An **angular React component library** with original geometry and an engine-inde
 - **A theme you can own:** light/dark appearance, density, semantic color tokens and theme inheritance through portals. No Tailwind setup is needed.
 - **Keyboard and motion preferences:** native editing and form participation, scoped playground navigation, reduced-motion support and real-browser regression checks.
 
-All 39 playground entries have dedicated, searchable documentation pages with live examples, code and API contracts. See the [block contracts](docs/EXPANDED_COMPONENTS.md) and [architecture](docs/ARCHITECTURE.md) for more detail.
+All 45 playground entries have dedicated, searchable documentation pages with live examples, code and API contracts. See the [motion guide](docs/MOTION.md), [block contracts](docs/EXPANDED_COMPONENTS.md) and [architecture](docs/ARCHITECTURE.md) for more detail.
 
 ## Try the playground
 
@@ -50,24 +50,24 @@ Open the URL printed by Vite:
 
 The opening menu is keyboard-ready. Click a demo or Tab into it; arrows navigate, Enter/Space activates and Escape goes back. Native inputs, sliders, selects, nested menus and modal focus retain their own behavior.
 
-The catalog also includes Accordion, Collapsible, RadioGroup, Combobox, Popover, Sheet, Toast, Alert, Table, Pagination, Skeleton and Empty. Each has a shared playground example and documentation page. These additions are included in the published `0.1.0-beta.1` release.
+The catalog also includes Accordion, Collapsible, RadioGroup, Combobox, Popover, Sheet, Toast, Alert, Table, Pagination, Skeleton and Empty. Each has a shared playground example and documentation page. Each example is included in local builds.
 
 ## Use Evoker in your application
 
-**Published beta:** [`@k2x/evoker`](https://www.npmjs.com/package/@k2x/evoker) and [`@k2x/evoker-core`](https://www.npmjs.com/package/@k2x/evoker-core) are available as `0.1.0-beta.1` under the `beta` tag. Registry metadata, archive checksums and a fresh consumer install were verified on November 16, 2026.
+**1.0 release candidate:** stable archives are verified locally; npm publication is pending. The published beta remains available while the stable release completes verification.
 
 In an existing React 18 or 19 application:
 
 ```sh
-npm install @k2x/evoker@beta
+npm install @k2x/evoker
 ```
 
-npm installs the matching `@k2x/evoker-core` and Base UI dependencies automatically. React and React DOM are peer dependencies. The beta API may change before 1.0.
+npm installs the matching `@k2x/evoker-core` and Base UI dependencies automatically. React and React DOM are peer dependencies. The 1.x release line preserves compatible public APIs.
 
-For a reproducible beta installation:
+For a reproducible installation:
 
 ```sh
-npm install @k2x/evoker@0.1.0-beta.1
+npm install @k2x/evoker@1.0.0
 ```
 
 For local development, build and install the tested archives:
@@ -77,8 +77,8 @@ For local development, build and install the tested archives:
 npm run package
 
 # In your React application; replace the path
-npm install /path/to/evoker/artifacts/npm/k2x-evoker-core-0.1.0-beta.1.tgz \
-  /path/to/evoker/artifacts/npm/k2x-evoker-0.1.0-beta.1.tgz
+npm install /path/to/evoker/artifacts/npm/k2x-evoker-core-1.0.0.tgz \
+  /path/to/evoker/artifacts/npm/k2x-evoker-1.0.0.tgz
 ```
 
 Packages include ESM, TypeScript declarations, styles, installation instructions and the MIT license. Import the stylesheet once in your application entry or root layout.
@@ -144,3 +144,17 @@ CI runs these checks for pull requests and pushes to `main`. The browser suite n
 Project-authored code, geometry, documentation and the [official SVG logo](docs/BRAND.md) are available under the [MIT license](LICENSE). Dependencies retain their own licenses.
 
 Artwork, fonts, data tables and private research are excluded from the repository and packages. Static references inform composition; exact game runtime fidelity remains unverified. See the [source policy](docs/SOURCE_POLICY.md) for the full boundary.
+
+## Motion components
+
+Import `Motion`, `Presence`, `Stagger`, `Reveal`, `MotionText` and `CountUp` from `@k2x/evoker` or `@k2x/evoker/motion`. They share the existing engine, theme and reduced-motion preferences. Existing `Animated`, `Transition`, `useMotion` and core timelines remain supported.
+
+```tsx
+import { Motion, CountUp } from '@k2x/evoker/motion';
+
+<Motion initial={{ opacity: 0, translateY: 12 }} animate={{ opacity: 1 }} duration={300}>
+  <CountUp value={1200} />
+</Motion>
+```
+
+Motion owns opacity, transform and clipping on its element. Put separate transforms on an outer wrapper. Timing uses milliseconds; finite targets and nonnegative durations are required. Content remains visible during server rendering, and reduced motion skips animation.

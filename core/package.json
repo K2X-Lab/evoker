@@ -1,6 +1,6 @@
 {
   "name": "@k2x/evoker-core",
-  "version": "0.1.0-beta.1",
+  "version": "1.0.0",
   "description": "Engine-independent timeline, motion, and interaction core",
   "type": "module",
   "main": "./dist/index.js",
@@ -38,6 +38,6 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/",
-    "tag": "beta"
+    "tag": "latest"
   }
 }
