@@ -1,14 +1,16 @@
+import { componentMotion, motionForwardRef, motionPart } from './component-motion.js';
+import type { MotionComponentProps } from './component-motion.js';
 import { useLayoutEffect } from 'react';
 import type { CSSProperties } from 'react';
 import { Timeline, track } from '@k2x/evoker-core';
 import { useMotion } from './motion.js';
 
-export interface SelectionIndicatorProps {
+export interface SelectionIndicatorProps  extends MotionComponentProps<'select.ion-indicator'> {
   x?: number; y?: number; angle?: number; width?: CSSProperties['width']; height?: CSSProperties['height'];
   active?: boolean; duration?: number; className?: string; style?: CSSProperties;
 }
 /** Decorative layer: coordinates belong to its positioned parent, never to DOM focus. */
-export function SelectionIndicator({ x = 0, y = 0, angle = -2, width = '100%', height = '100%', active = true,
+export const SelectionIndicator = /* @__PURE__ */ componentMotion(function SelectionIndicator({ x = 0, y = 0, angle = -2, width = '100%', height = '100%', active = true,
   duration = 100, className = '', style }: SelectionIndicatorProps) {
   const { ref, play } = useMotion();
   useLayoutEffect(() => {
@@ -17,4 +19,4 @@ export function SelectionIndicator({ x = 0, y = 0, angle = -2, width = '100%', h
     { blend: 'crossfade', blendDuration: duration });
   }, [x, y, angle, active, duration, play]);
   return <div aria-hidden="true" ref={ref} className={`evoker-selection ${className}`} style={{ width, height, ...style }}><i /><b /></div>;
-}
+}, 'select.ion-indicator');

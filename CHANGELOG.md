@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 — 2026-12-12
+
+- Add typed motion configuration, presets, provider profiles and internal slot styling across components and compound parts.
+- Preserve existing defaults, native forms, refs, positioning, focus and reduced-motion behavior.
+- Add Motion Studio with live configuration validation, playback controls and copyable TypeScript exports.
+- Curate the front page to six shared examples and one motion composition; retain the full catalog in documentation.
+- Extend real-browser and independent React 18/19 consumer checks for component motion and editor exports.
+
 ## 1.0.0 — 2026-12-12
 
 - Add Motion, Presence, Stagger, Reveal, MotionText and CountUp using the existing motion engine.

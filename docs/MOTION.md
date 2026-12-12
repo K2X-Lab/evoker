@@ -2,11 +2,50 @@
 
 Evoker's React motion components use the existing DOM-free timeline engine. Import them from `@k2x/evoker` or `@k2x/evoker/motion`, and import `@k2x/evoker/styles.css` once. No separate motion package is required.
 
+## Configure any component
+
+Every component and DOM-rendering compound part accepts `motionConfig` and typed `slotProps`. Leaving them unset preserves the 1.0 behavior. Scope-only roots and portals forward configuration to their content; they do not add a DOM element. `motionCoverage` lists stable component identities, available slots and relevant semantic states.
+
+```tsx
+import { Button, EvokerProvider, motionPresets } from '@k2x/evoker';
+import type { ComponentMotionProfile } from '@k2x/evoker';
+
+const profile = {
+  defaults: { duration: 180, easing: 'easeOut' },
+  components: {
+    button: { motionConfig: motionPresets.lift },
+    'dialog.content': {
+      motionConfig: {
+        enter: { from: { opacity: 0, translateY: 12 }, to: { opacity: 1, translateY: 0 } },
+        exit: { to: { opacity: 0, translateY: 12 } },
+      },
+    },
+  },
+} satisfies ComponentMotionProfile;
+
+export function ConfiguredAction() {
+  return <EvokerProvider motionConfig={profile}>
+    <Button
+      motionConfig={{ press: { to: { scaleX: .96, scaleY: .96 }, duration: 90 } }}
+      slotProps={{ label: { className: 'my-label', style: { letterSpacing: '.04em' } } }}
+    >Start</Button>
+  </EvokerProvider>;
+}
+```
+
+`animate` sets a persistent pose. `enter`, `exit`, `hover`, `focus` and `press` accept `{ from?, to, duration?, delay?, easing? }`. Semantic `states` include checked, selected, open, unread, active, complete, invalid, loading and disabled when the component exposes that state. Motion follows real DOM state and never owns application data. Hover, focus and press compose over active semantic states; exit takes precedence. An interrupted run continues from its displayed pose. `onComplete` receives `{ phase, slot }`; canceled runs do not complete.
+
+Provider defaults, component profiles and local props merge in that order. Local slot settings take precedence over inherited slot settings. `false` disables motion within that configuration scope, including legacy playback; an enclosing `false` cannot be re-enabled by a child. Set `EvokerProvider reducedMotion` independently to honor or override system preference.
+
+`slotProps` edits only named implementation slots: `className`, `style` and `motionConfig`. It does not replace content, events, refs or application state. Compound parts also accept configuration directly. The adapter adds no DOM wrappers and preserves native forms, refs and overlay focus behavior. Configured transforms use additive native animation so authored positioning remains intact. Exit configuration delays removal only where an existing lifecycle owns unmounting, such as Base UI popups. Use `Presence` for application-controlled removal. Platforms without Web Animations snap to the final configured pose.
+
+Open [Motion Studio](https://k2x-lab.github.io/evoker/#/docs/motion-studio) to choose a documented component or part, edit poses and timing, try presets or a custom cubic bezier, and export typed component props or a provider profile. Invalid JSON leaves the last valid preview intact. Replay remounts the preview; pause/resume controls its currently active native animations. Use the real preview controls to exercise semantic states and exit lifecycles.
+
 ## Shared contract
 
 Timing uses milliseconds: duration defaults to 240, delay to 0 and easing to `easeOut`. Timing must be finite and nonnegative. Easing accepts a core easing name or function. Motion poses support finite numeric `opacity`, `translateX`, `translateY`, `rotate`, `scaleX`, `scaleY`, `clipTop`, `clipRight`, `clipBottom` and `clipLeft`. Translation uses pixels, rotation uses degrees and clipping uses fractions clamped to 0–1. Neutral opacity/scale are 1; all other neutral values are 0.
 
-Motion owns inline opacity, transform and clipping. Put independent transforms on a surrounding element. Native attributes, content and application data remain caller-owned. Default neutral clipping is disabled so it does not cut off focus indicators. Components forward their native element refs.
+The dedicated `Motion` family owns inline opacity, transform and clipping. Put independent transforms on a surrounding element. Native attributes, content and application data remain caller-owned. Default neutral clipping is disabled so it does not cut off focus indicators. Components forward their native element refs.
 
 Server output and initial hydration render visible final content. Client entrance poses are applied before paint. Reduced motion settles active playback immediately, skipping delays and stagger. Strict Mode cleanup cancels obsolete work; interrupted and unmounted runs do not deliver stale completion callbacks.
 

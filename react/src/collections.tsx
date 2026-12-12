@@ -1,3 +1,5 @@
+import { componentMotion, motionForwardRef, motionPart } from './component-motion.js';
+import type { MotionComponentProps } from './component-motion.js';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import { FocusGroup, Sequence, Timeline, fade, slide, track, wipe } from '@k2x/evoker-core';
@@ -11,7 +13,7 @@ export interface InspectorItem {
   meta?: string;
   disabled?: boolean;
 }
-export interface InspectorListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange'> {
+export interface InspectorListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange'> , MotionComponentProps<'inspector-list'> {
   items: readonly InspectorItem[];
   value: string | null;
   onValueChange: (id: string) => void;
@@ -22,7 +24,7 @@ export interface InspectorListProps extends Omit<HTMLAttributes<HTMLDivElement>,
   wrap?: boolean;
 }
 /** Selection and activation are distinct; descriptions and actions stay outside the listbox. */
-export function InspectorList({ items, value, onValueChange, onActivate, label, detail, emptyMessage = 'No entries available.',
+export const InspectorList = /* @__PURE__ */ componentMotion(function InspectorList({ items, value, onValueChange, onActivate, label, detail, emptyMessage = 'No entries available.',
   wrap = false, className = '', ...props }: InspectorListProps) {
   const root = useRef<HTMLDivElement>(null);
   const [cursorId, setCursorId] = useState<string | null>(value);
@@ -62,16 +64,16 @@ export function InspectorList({ items, value, onValueChange, onActivate, label, 
       {selected ? detail(selected) : <p className="evoker-empty">{items.length ? 'Select an entry to inspect.' : emptyMessage}</p>}
     </div></section>
   </div>;
-}
+}, 'inspector-list');
 
 export interface ComparisonRow { id: string; label: string; current: number; candidate: number; higherIsBetter?: boolean }
-export interface ComparisonPanelProps extends HTMLAttributes<HTMLElement> {
+export interface ComparisonPanelProps extends HTMLAttributes<HTMLElement> , MotionComponentProps<'comparison-panel'> {
   title: string;
   rows: readonly ComparisonRow[];
   currentLabel?: string;
   candidateLabel?: string;
 }
-export function ComparisonPanel({ title, rows, currentLabel = 'Current', candidateLabel = 'Candidate', className = '', ...props }: ComparisonPanelProps) {
+export const ComparisonPanel = /* @__PURE__ */ componentMotion(function ComparisonPanel({ title, rows, currentLabel = 'Current', candidateLabel = 'Candidate', className = '', ...props }: ComparisonPanelProps) {
   for (const row of rows) if (!Number.isFinite(row.current) || !Number.isFinite(row.candidate) || !Number.isFinite(row.candidate - row.current)) {
     throw new Error('ComparisonPanel requires finite values and differences.');
   }
@@ -85,9 +87,9 @@ export function ComparisonPanel({ title, rows, currentLabel = 'Current', candida
       })}</tbody>
     </table>
   </section>;
-}
+}, 'comparison-panel');
 
-export interface RecordCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+export interface RecordCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> , MotionComponentProps<'record-card'> {
   label: string;
   metadata?: readonly { label: string; value: ReactNode }[];
   leading?: ReactNode;
@@ -95,20 +97,20 @@ export interface RecordCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   empty?: boolean;
 }
 /** Native rectangular button hit area; only decorative layers are clipped. */
-export function RecordCard({ label, metadata = [], leading, selected = false, empty = false, className = '', type = 'button', ...props }: RecordCardProps) {
+export const RecordCard = /* @__PURE__ */ componentMotion(function RecordCard({ label, metadata = [], leading, selected = false, empty = false, className = '', type = 'button', ...props }: RecordCardProps) {
   return <button {...props} type={type} className={`evoker-record ${className}`} aria-pressed={selected} data-empty={empty}>
     {leading && <span className="evoker-record-leading">{leading}</span>}
     <span className="evoker-record-content"><strong>{label}</strong><span className="evoker-record-metadata">{metadata.map((entry, index) => <span key={index}><small>{entry.label}</small><span>{entry.value}</span></span>)}</span></span>
     <span aria-hidden="true" className="evoker-record-marker">{empty ? '+' : '↗'}</span>
   </button>;
-}
+}, 'record-card');
 
-export interface ContactTileProps extends Omit<RecordCardProps, 'metadata' | 'leading' | 'empty'> {
+export interface ContactTileProps extends Omit<RecordCardProps, 'metadata' | 'leading' | 'empty' | 'motionConfig' | 'slotProps'> , MotionComponentProps<'contact-tile'> {
   summary: string;
   avatar?: ReactNode;
   unread?: boolean;
 }
-export function ContactTile({ label, summary, avatar, unread = false, className = '', 'aria-label': accessibleLabel, ...props }: ContactTileProps) {
+export const ContactTile = /* @__PURE__ */ componentMotion(function ContactTile({ label, summary, avatar, unread = false, className = '', 'aria-label': accessibleLabel, ...props }: ContactTileProps) {
   const { ref, play } = useMotion<HTMLSpanElement>();
   useLayoutEffect(() => {
     play(new Timeline({ duration: unread ? 500 : 0, tracks: [track('rotate', unread ? [
@@ -118,10 +120,10 @@ export function ContactTile({ label, summary, avatar, unread = false, className 
   return <RecordCard {...props} label={label} className={`evoker-contact ${className}`} aria-label={accessibleLabel ?? `${label}${unread ? ', unread' : ''}. ${summary}`}
     data-unread={unread} leading={<span className="evoker-contact-avatar" aria-hidden="true">{avatar ?? label.slice(0, 1)}</span>}
     metadata={[{ label: 'Message', value: summary }, { label: 'Status', value: <span ref={ref} className="evoker-contact-status">{unread ? 'New' : 'Read'}</span> }]} />;
-}
+}, 'contact-tile');
 
 export interface QuestRequirement { id: string; label: string; completed?: boolean }
-export interface QuestBriefProps extends HTMLAttributes<HTMLElement> {
+export interface QuestBriefProps extends HTMLAttributes<HTMLElement> , MotionComponentProps<'quest-brief'> {
   title: string;
   requirements: readonly (string | QuestRequirement)[];
   onRequirementChange?: (id: string, completed: boolean) => void;
@@ -131,10 +133,10 @@ export interface QuestBriefProps extends HTMLAttributes<HTMLElement> {
   reward?: ReactNode;
   children?: ReactNode;
 }
-export function QuestBrief({ title, requirements, onRequirementChange, actions, status = 'Open', deadline, reward, children, className = '', ...props }: QuestBriefProps) {
+export const QuestBrief = /* @__PURE__ */ componentMotion(function QuestBrief({ title, requirements, onRequirementChange, actions, status = 'Open', deadline, reward, children, className = '', ...props }: QuestBriefProps) {
   const tracked = requirements.some(requirement => typeof requirement !== 'string');
   const completed = requirements.filter(requirement => typeof requirement !== 'string' && requirement.completed).length;
-  return <Panel {...props} title={title} eyebrow={status} className={`evoker-quest ${className}`}>
+  return <Panel {...props} title={title} eyebrow={status} data-complete={tracked && completed === requirements.length} className={`evoker-quest ${className}`}>
     {children}{deadline && <p className="evoker-quest-deadline">Due <strong>{deadline}</strong></p>}
     {tracked && <Gauge label="Objective progress" kind="progressbar" value={completed} max={requirements.length} />}
     <ul>{requirements.map((requirement, index) => typeof requirement === 'string'
@@ -146,4 +148,4 @@ export function QuestBrief({ title, requirements, onRequirementChange, actions, 
     {reward && <div className="evoker-quest-reward"><small>Reward</small><div>{reward}</div></div>}
     {actions && <div className="evoker-composition-actions">{actions}</div>}
   </Panel>;
-}
+}, 'quest-brief');

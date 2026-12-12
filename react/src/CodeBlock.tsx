@@ -1,10 +1,12 @@
 'use client';
+import { componentMotion, motionForwardRef, motionPart } from './component-motion.js';
+import type { MotionComponentProps } from './component-motion.js';
 import { Fragment, forwardRef, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { Button } from './button.js';
 import { cx } from './style-utils.js';
 
-export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> , MotionComponentProps<'code-block'> {
   code: string;
   filename?: string;
   /** A display label; no language parser is bundled. */
@@ -20,7 +22,7 @@ export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLElement>, 'child
 }
 
 /** Original Evoker source surface. Clipboard content always comes from the unmodified code string. */
-export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBlock({
+export const CodeBlock = /* @__PURE__ */ motionForwardRef<HTMLElement, CodeBlockProps, 'code-block'>(function CodeBlock({
   code, filename, language = 'text', lineNumbers = true, startLine = 1,
   highlightedLines = [], defaultWrap = false, copy = true, renderLine, className, ...props
 }, ref) {
@@ -83,4 +85,4 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
     </pre>
     <div className="evoker-code-footer"><span>{language}</span><span role="status">{state === 'copied' ? 'Copied to clipboard.' : state === 'error' ? 'Copy unavailable. Code selected; copy manually.' : `${lines.length} ${lines.length === 1 ? 'line' : 'lines'}`}</span></div>
   </figure>;
-});
+}, 'code-block');

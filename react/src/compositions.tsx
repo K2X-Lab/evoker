@@ -1,4 +1,6 @@
 'use client';
+import { componentMotion, motionForwardRef, motionPart } from './component-motion.js';
+import type { MotionComponentProps } from './component-motion.js';
 import { forwardRef, useId } from 'react';
 import type { ComponentProps, HTMLAttributes, ReactNode } from 'react';
 import { Button } from './button.js';
@@ -18,7 +20,7 @@ export interface PartyMember {
   disabled?: boolean;
   gauges?: readonly PartyGauge[];
 }
-export interface PartyPanelProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+export interface PartyPanelProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> , MotionComponentProps<'party-panel'> {
   label: string;
   members: readonly PartyMember[];
   value?: string | null;
@@ -26,7 +28,7 @@ export interface PartyPanelProps extends Omit<HTMLAttributes<HTMLElement>, 'chil
   emptyMessage?: string;
 }
 /** A roster becomes selectable only when the application supplies a change callback. */
-export const PartyPanel = forwardRef<HTMLElement, PartyPanelProps>(function PartyPanel({ label, members, value, onValueChange, emptyMessage = 'No party members.', className, ...props }, ref) {
+export const PartyPanel = /* @__PURE__ */ motionForwardRef<HTMLElement, PartyPanelProps, 'party-panel'>(function PartyPanel({ label, members, value, onValueChange, emptyMessage = 'No party members.', className, ...props }, ref) {
   const id = useId();
   return <section aria-label={label} {...props} ref={ref} className={cx('evoker-party-panel', className)}>
     <h2 className="evoker-composition-title">{label}</h2>
@@ -46,11 +48,11 @@ export const PartyPanel = forwardRef<HTMLElement, PartyPanelProps>(function Part
       </li>;
     })}</ul> : <p className="evoker-empty">{emptyMessage}</p>}
   </section>;
-});
+}, 'party-panel');
 
 export interface ResultMetric { id: string; label: string; value: ReactNode }
 export interface ResultReward { id: string; label: string; detail?: ReactNode }
-export interface ResultSummaryProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
+export interface ResultSummaryProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> , MotionComponentProps<'result-summary'> {
   title: string;
   metrics: readonly ResultMetric[];
   rewards?: readonly ResultReward[];
@@ -58,7 +60,7 @@ export interface ResultSummaryProps extends Omit<HTMLAttributes<HTMLElement>, 't
   emptyMessage?: string;
 }
 /** Values are final application data; no reward or progression rules are inferred. */
-export const ResultSummary = forwardRef<HTMLElement, ResultSummaryProps>(function ResultSummary({ title, metrics, rewards = [], actions, children, emptyMessage = 'No results yet.', className, ...props }, ref) {
+export const ResultSummary = /* @__PURE__ */ motionForwardRef<HTMLElement, ResultSummaryProps, 'result-summary'>(function ResultSummary({ title, metrics, rewards = [], actions, children, emptyMessage = 'No results yet.', className, ...props }, ref) {
   const id = useId();
   return <section aria-labelledby={id} {...props} ref={ref} className={cx('evoker-result-summary', className)}>
     <header><h2 id={id} className="evoker-composition-title">{title}</h2></header>
@@ -67,7 +69,7 @@ export const ResultSummary = forwardRef<HTMLElement, ResultSummaryProps>(functio
     {rewards.length > 0 && <ul className="evoker-result-rewards" aria-label="Rewards">{rewards.map(reward => <li key={reward.id}><strong>{reward.label}</strong>{reward.detail != null && <span>{reward.detail}</span>}</li>)}</ul>}
     {actions != null && <footer className="evoker-composition-actions">{actions}</footer>}
   </section>;
-});
+}, 'result-summary');
 
 export interface MessageLogEntry {
   id: string;
@@ -77,13 +79,13 @@ export interface MessageLogEntry {
   timestamp?: ReactNode;
   actions?: ReactNode;
 }
-export interface MessageLogProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+export interface MessageLogProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> , MotionComponentProps<'message-log'> {
   label: string;
   entries: readonly MessageLogEntry[];
   emptyMessage?: string;
 }
 /** Native scrolling stays with the reader; appending history never changes focus or scroll. */
-export const MessageLog = forwardRef<HTMLElement, MessageLogProps>(function MessageLog({ label, entries, emptyMessage = 'No messages yet.', className, ...props }, ref) {
+export const MessageLog = /* @__PURE__ */ motionForwardRef<HTMLElement, MessageLogProps, 'message-log'>(function MessageLog({ label, entries, emptyMessage = 'No messages yet.', className, ...props }, ref) {
   return <section role="log" aria-label={label} aria-live="polite" aria-relevant="additions" aria-atomic={false} tabIndex={0} {...props} ref={ref} className={cx('evoker-message-log', className)}>
     {entries.length ? <ol>{entries.map(entry => <li key={entry.id} data-message-id={entry.id}>
       <div className="evoker-message-heading"><strong>{entry.speaker}</strong>{entry.timestamp != null && <span>{entry.timestamp}</span>}</div>
@@ -91,7 +93,7 @@ export const MessageLog = forwardRef<HTMLElement, MessageLogProps>(function Mess
       {entry.actions != null && <div className="evoker-composition-actions">{entry.actions}</div>}
     </li>)}</ol> : <p className="evoker-empty">{emptyMessage}</p>}
   </section>;
-});
+}, 'message-log');
 
 export interface ActionBarItem {
   id: string;
@@ -100,23 +102,23 @@ export interface ActionBarItem {
   glyph?: ReactNode;
   disabled?: boolean;
 }
-export interface ActionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+export interface ActionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> , MotionComponentProps<'action-bar'> {
   label: string;
   items: readonly ActionBarItem[];
   onAction: (id: string) => void;
   emptyMessage?: string;
 }
 /** Key hints describe application bindings; this group installs no keyboard shortcuts. */
-export const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(function ActionBar({ label, items, onAction, emptyMessage = 'No actions available.', className, ...props }, ref) {
+export const ActionBar = /* @__PURE__ */ motionForwardRef<HTMLDivElement, ActionBarProps, 'action-bar'>(function ActionBar({ label, items, onAction, emptyMessage = 'No actions available.', className, ...props }, ref) {
   return <div role="group" aria-label={label} {...props} ref={ref} className={cx('evoker-action-bar', className)}>
     {items.length ? items.map(item => <Button key={item.id} variant="outline" disabled={item.disabled} onClick={() => onAction(item.id)}>
       {item.keys != null ? <KeyHint keys={item.keys} action={item.label} glyph={item.glyph} /> : item.label}
     </Button>) : <p className="evoker-empty">{emptyMessage}</p>}
   </div>;
-});
+}, 'action-bar');
 
 type DialogRootProps = ComponentProps<typeof DialogParts.Root>;
-export interface StatusDialogProps extends Omit<ComponentProps<typeof DialogParts.Content>, 'title' | 'children' | 'ref'> {
+export interface StatusDialogProps extends Omit<ComponentProps<typeof DialogParts.Content>, 'title' | 'children' | 'ref' | 'motionConfig' | 'slotProps'> , MotionComponentProps<'status-dialog'> {
   open: boolean;
   onOpenChange: NonNullable<DialogRootProps['onOpenChange']>;
   onOpenChangeComplete?: DialogRootProps['onOpenChangeComplete'];
@@ -128,7 +130,7 @@ export interface StatusDialogProps extends Omit<ComponentProps<typeof DialogPart
   closeLabel?: string;
 }
 /** Specialized opacity composition; Base UI retains ownership of focus and lifecycle. */
-export const StatusDialog = forwardRef<HTMLDivElement, StatusDialogProps>(function StatusDialog({ open, onOpenChange, onOpenChangeComplete, disablePointerDismissal, title, description, children, actions, closeLabel = 'Close status dialog', className, style, ...props }, ref) {
+export const StatusDialog = /* @__PURE__ */ motionForwardRef<HTMLDivElement, StatusDialogProps, 'status-dialog'>(function StatusDialog({ open, onOpenChange, onOpenChangeComplete, disablePointerDismissal, title, description, children, actions, closeLabel = 'Close status dialog', className, style, ...props }, ref) {
   const reduced = useReducedMotion();
   const transitionDuration = reduced ? '0ms' : '150ms';
   return <DialogParts.Root open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete} disablePointerDismissal={disablePointerDismissal}>
@@ -144,4 +146,4 @@ export const StatusDialog = forwardRef<HTMLDivElement, StatusDialogProps>(functi
       </DialogParts.Content>
     </DialogParts.Portal>
   </DialogParts.Root>;
-});
+}, 'status-dialog');

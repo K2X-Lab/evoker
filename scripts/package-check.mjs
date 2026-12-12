@@ -9,6 +9,17 @@ const root = resolve(import.meta.dirname, '..');
 const react19 = process.argv.includes('--react19');
 const reactMajor = react19 ? '19' : '18';
 const fromRegistry = process.argv.includes('--registry');
+const componentIds = new Set();
+for (const file of readdirSync(resolve(root,'react/src')).filter(file => file.endsWith('.tsx'))) {
+  const source = ts.createSourceFile(file,readFileSync(resolve(root,'react/src',file),'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+  const visit = node => {
+    if (ts.isCallExpression(node) && ['componentMotion','motionForwardRef','motionPart'].includes(node.expression.getText(source))) {
+      const id = node.arguments.at(-1); if (id && ts.isStringLiteral(id)) componentIds.add(id.text);
+    }
+    ts.forEachChild(node,visit);
+  };
+  visit(source);
+}
 const consumer = mkdtempSync(resolve(tmpdir(), 'evoker-consumer-'));
 try {
   const core = JSON.parse(readFileSync(resolve(root, 'core/package.json')));
@@ -40,7 +51,13 @@ import { RadioGroup as ControlRadioGroup, Combobox as ControlCombobox } from '@k
 import type { PaginationLinkProps, SheetContentProps, AlertProps } from '@k2x/evoker';
 import { Motion, Presence, Stagger, Reveal, MotionText, CountUp, Animated, useMotion } from '@k2x/evoker/motion';
 import type { MotionProps, MotionPose, PresenceProps, StaggerProps, RevealProps, MotionTextProps, CountUpProps } from '@k2x/evoker/motion';
-import { Motion as RootMotion } from '@k2x/evoker';
+import { Motion as RootMotion, EvokerProvider, motionPresets } from '@k2x/evoker';
+import type { MotionConfig, ComponentMotionProfile, InputProps, CheckboxProps } from '@k2x/evoker';
+const config: MotionConfig = { ...motionPresets.lift, states: { disabled: { to: { opacity: .5 } } } };
+const profile: ComponentMotionProfile = { defaults: { duration: 120 }, components: { button: { motionConfig: config, slotProps: { label: { className: 'signal' } } } } };
+const inputProps: InputProps = { motionConfig: config };
+const checkboxProps: CheckboxProps = { motionConfig: config };
+const configured = <EvokerProvider motionConfig={profile}><Button motionConfig={config} slotProps={{ label: { motionConfig: false } }}>Ready</Button><Input {...inputProps} /><Checkbox {...checkboxProps} /></EvokerProvider>;
 import '@k2x/evoker/styles.css';
 const destinations = [{ value: 'north', label: 'North' }];
 const gauges: readonly PartyGauge[] = [{ id: 'health', label: 'Health', value: 75 }];
@@ -60,11 +77,11 @@ function App() { return <Theme appearance="light"><Card.Root><Card.Header><Card.
 <Presence show><button>Present</button></Presence>
 <Stagger><Stagger.Item index={0}>First</Stagger.Item></Stagger>
 <Reveal><MotionText text="Ready to launch" /></Reveal>
-<Accordion.Root defaultValue={[1]} onValueChange={values => values.forEach(value => value.toFixed())}><Accordion.Item value={1}><Accordion.Header><Accordion.Trigger className={state => state.open ? 'open' : 'closed'}>Details</Accordion.Trigger></Accordion.Header><Accordion.Content>Ready</Accordion.Content></Accordion.Item></Accordion.Root>
+<Accordion.Root motionConfig={config} defaultValue={[1]} onValueChange={values => values.forEach(value => value.toFixed())}><Accordion.Item value={1}><Accordion.Header><Accordion.Trigger className={state => state.open ? 'open' : 'closed'}>Details</Accordion.Trigger></Accordion.Header><Accordion.Content>Ready</Accordion.Content></Accordion.Item></Accordion.Root>
 <Collapsible.Root><Collapsible.Trigger>More</Collapsible.Trigger><Collapsible.Content>Details</Collapsible.Content></Collapsible.Root>
-<RadioGroup.Root name="mode" defaultValue="one" onValueChange={value => value.toUpperCase()}><RadioGroup.Item value="one" aria-label="One"><RadioGroup.Indicator /></RadioGroup.Item></RadioGroup.Root>
+<RadioGroup.Root motionConfig={config} name="mode" defaultValue="one" onValueChange={value => value.toUpperCase()}><RadioGroup.Item value="one" aria-label="One"><RadioGroup.Indicator /></RadioGroup.Item></RadioGroup.Root>
 <ControlRadioGroup.Root defaultValue="two"><ControlRadioGroup.Item value="two" aria-label="Two" /></ControlRadioGroup.Root>
-<Combobox.Root items={destinations} defaultValue={destinations[0]} onValueChange={value => value?.label.toUpperCase()} itemToStringLabel={item => item.label} itemToStringValue={item => item.value}><Combobox.Input aria-label="Destination" /><Combobox.Portal><Combobox.Positioner><Combobox.Content><Combobox.Empty>Nothing found</Combobox.Empty><Combobox.List>{(item: { value: string; label: string }) => <Combobox.Item key={item.value} value={item}>{item.label}<Combobox.ItemIndicator>Selected</Combobox.ItemIndicator></Combobox.Item>}</Combobox.List></Combobox.Content></Combobox.Positioner></Combobox.Portal></Combobox.Root>
+<Combobox.Root motionConfig={config} items={destinations} defaultValue={destinations[0]} onValueChange={value => value?.label.toUpperCase()} itemToStringLabel={item => item.label} itemToStringValue={item => item.value}><Combobox.Input aria-label="Destination" /><Combobox.Portal><Combobox.Positioner><Combobox.Content><Combobox.Empty>Nothing found</Combobox.Empty><Combobox.List>{(item: { value: string; label: string }) => <Combobox.Item key={item.value} value={item}>{item.label}<Combobox.ItemIndicator>Selected</Combobox.ItemIndicator></Combobox.Item>}</Combobox.List></Combobox.Content></Combobox.Positioner></Combobox.Portal></Combobox.Root>
 <ControlCombobox.Root items={['north']}><ControlCombobox.Input aria-label="Control destination" /></ControlCombobox.Root>
 <Popover.Root><Popover.Trigger render={<Button />}>Details</Popover.Trigger><Popover.Portal><Popover.Positioner><Popover.Content><Popover.Title>Details</Popover.Title><Popover.Description>Ready</Popover.Description><Popover.Close>Done</Popover.Close></Popover.Content></Popover.Positioner></Popover.Portal></Popover.Root>
 <Sheet.Root><Sheet.Trigger render={<Button />}>Settings</Sheet.Trigger><Sheet.Portal><Sheet.Backdrop /><Sheet.Content side="left"><Sheet.Header><Sheet.Title>Settings</Sheet.Title><Sheet.Description>Local changes</Sheet.Description></Sheet.Header><Sheet.Close aria-label="Close">Close</Sheet.Close><Sheet.Footer>Ready</Sheet.Footer></Sheet.Content></Sheet.Portal></Sheet.Root>
@@ -75,7 +92,7 @@ function App() { return <Theme appearance="light"><Card.Root><Card.Header><Card.
 <Skeleton /><Empty.Root><Empty.Header><Empty.Media>+</Empty.Media><Empty.Title>Empty</Empty.Title><Empty.Description>Create a record</Empty.Description></Empty.Header><Empty.Content><Button>Create</Button></Empty.Content></Empty.Root>
 <Field.Root name="name"><Field.Label>Name</Field.Label><Input defaultValue="Operator" name="name" /></Field.Root>
 <Checkbox name="accepted" defaultChecked aria-label="Accepted" /><Switch name="feedback" defaultChecked aria-label="Feedback" />
-<Select.Root name="region" defaultValue="north" items={{ north: 'North' }}><Select.Trigger aria-label="Region"><Select.Value /></Select.Trigger><Select.Portal><Select.Positioner><Select.Content><Select.List><Select.Item value="north"><Select.ItemText>North</Select.ItemText></Select.Item></Select.List></Select.Content></Select.Positioner></Select.Portal></Select.Root>
+<Select.Root motionConfig={config} name="region" defaultValue="north" items={{ north: 'North' }}><Select.Trigger aria-label="Region"><Select.Value /></Select.Trigger><Select.Portal><Select.Positioner><Select.Content><Select.List><Select.Item value="north"><Select.ItemText>North</Select.ItemText></Select.Item></Select.List></Select.Content></Select.Positioner></Select.Portal></Select.Root>
 <Slider.Root defaultValue={50}><Slider.Label>Volume</Slider.Label><Slider.Control><Slider.Track><Slider.Indicator /><Slider.Thumb /></Slider.Track></Slider.Control></Slider.Root>
 <Tabs.Root defaultValue="a"><Tabs.List aria-label="Views"><Tabs.Trigger value="a">Overview</Tabs.Trigger></Tabs.List><Tabs.Content value="a">Ready</Tabs.Content></Tabs.Root>
 <Dialog.Root><Dialog.Trigger render={<Button />}>Open</Dialog.Trigger><Dialog.Portal><Dialog.Backdrop /><Dialog.Content><Dialog.Title>Connected</Dialog.Title><Dialog.Close render={<Button />}>Close</Dialog.Close></Dialog.Content></Dialog.Portal></Dialog.Root>
@@ -110,6 +127,12 @@ createRoot(document.getElementById('root')!).render(<App />);
     collectExamples(examplesSource);
   }
   assert.equal(exampleFiles.length, 19, 'Every essential and motion component must provide a copyable example');
+  const studioModule = ts.transpileModule(readFileSync(resolve(root, 'playground/src/motion-code.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const { createMotionCode } = await import('data:text/javascript;base64,' + Buffer.from(studioModule).toString('base64'));
+  for (const [index, [id, part]] of [['button','label'], ['dialog.content','root'], ['checkbox','checkbox-indicator'], ['table.cell','root']].entries()) {
+    const code = createMotionCode(id,part,{ enter: { from: { opacity: 0 }, to: { opacity: 1 } } },[.2,.8,.2,1]);
+    for (const variant of ['component','provider']) { const name = `studio-${index}-${variant}.tsx`; writeFileSync(resolve(consumer,name),code[variant]); exampleFiles.push(name); }
+  }
   execFileSync(process.execPath, [resolve(root, 'node_modules/typescript/bin/tsc'), '--noEmit', '--jsx', 'react-jsx', '--module', 'ESNext', '--moduleResolution', 'bundler', '--target', 'ES2020', '--lib', 'ES2020,DOM', '--strict', '--skipLibCheck', 'main.tsx', ...exampleFiles], { cwd: consumer, stdio: 'pipe' });
   execFileSync(process.execPath, ['--input-type=module', '-e', `
 import assert from 'node:assert/strict';
@@ -120,7 +143,8 @@ for (const component of [Accordion.Root, Collapsible.Root, RadioGroup.Root, Comb
 assert.equal(typeof Toast.createToastManager, 'function');
 const motion = await import('@k2x/evoker/motion');
 const motionRoot = await import('@k2x/evoker');
-for (const name of ['Motion', 'Presence', 'Stagger', 'Reveal', 'MotionText', 'CountUp']) assert.equal(motion[name], motionRoot[name]);
+assert.deepEqual(motion.motionCoverage.map(item => item.id).sort(), ${JSON.stringify([...componentIds].sort())}, 'Coverage inventory must match every instrumented component and part');
+for (const name of ['motionPresets', 'motionCoverage', 'validateMotionConfig', 'Motion', 'Presence', 'Stagger', 'Reveal', 'MotionText', 'CountUp']) assert.equal(motion[name], motionRoot[name]);
 assert.ok(renderToStaticMarkup(createElement(motion.Motion, { initial: { opacity: 0 }, animate: { opacity: 1 } }, 'Visible')).includes('opacity:1'));
 assert.equal(renderToStaticMarkup(createElement(motion.Presence, { show: false }, 'Absent')), '');
 assert.ok(renderToStaticMarkup(createElement(motion.Reveal, null, 'Visible without JavaScript')).includes('opacity:1'));
@@ -133,6 +157,8 @@ assert.throws(() => renderToStaticMarkup(createElement(motion.Motion, { animate:
 assert.throws(() => renderToStaticMarkup(createElement(motion.Reveal, { threshold: 2 })), /threshold/);
 assert.throws(() => renderToStaticMarkup(createElement(motion.Reveal, { from: { opacity: NaN } })), /Invalid motion/);
 
+const configuredMarkup = renderToStaticMarkup(createElement(motionRoot.Button, { motionConfig: motion.motionPresets.lift, slotProps: { label: { className: 'signal-label' } } }, 'Signal'));
+assert.ok(configuredMarkup.includes('signal-label') && !configuredMarkup.includes('motionConfig=') && !configuredMarkup.includes('slotProps='));
 assert.ok(renderToStaticMarkup(createElement(Alert.Root, null, createElement(Alert.Title, null, 'Ready'))).includes('role="status"'));
 assert.ok(renderToStaticMarkup(createElement(Table.Root, null, createElement(Table.Body, null, createElement(Table.Row, null, createElement(Table.Cell, null, 'Record'))))).includes('<table'));
 assert.ok(renderToStaticMarkup(createElement(Pagination.Link, { href: '/next', disabled: true }, 'Next')).includes('aria-disabled="true"'));

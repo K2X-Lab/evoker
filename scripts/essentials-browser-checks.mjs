@@ -88,19 +88,6 @@ export async function runEssentialsBrowserChecks({ send, evaluate, waitFor, key,
   await activate('.doc-preview button');
   assert.equal(await evaluate(`document.querySelector('.doc-preview .evoker-alert-title').textContent`), 'First project created');
 
-  // The playground's own key handler must not take over nested widgets.
-  await evaluate(`location.hash = ''`);
-  await waitFor(() => evaluate(`!!document.querySelector('.catalog')`), 'essentials playground');
-  await focus('#demo-radio-group [role="radio"][data-checked]');
-  await key('ArrowDown', 'ArrowDown', 40);
-  await waitFor(() => evaluate(`new FormData(document.querySelector('#demo-radio-group form')).get('delivery') === 'express'`), 'playground preserves radio keyboard behavior');
-  await focus('#demo-accordion button');
-  await key('ArrowDown', 'ArrowDown', 40);
-  assert.equal(await evaluate(`document.activeElement === document.querySelector('#demo-accordion button')`), true, 'playground preserves native accordion keyboard behavior');
-  await insert('#demo-combobox input[role="combobox"]', 'South');
-  await waitFor(() => evaluate(`document.querySelectorAll('.evoker-combobox-item').length === 1`), 'playground combobox filters');
-  await key('ArrowDown', 'ArrowDown', 40); await key('Enter', 'Enter', 13);
-  assert.equal(await evaluate(`document.querySelector('#demo-combobox input[role="combobox"]').value`), 'South terminal');
   await route('accordion');
   if (process.env.EVOKER_SCREENSHOTS) {
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });

@@ -26,11 +26,12 @@ An **angular React component library** with original geometry and an engine-inde
 
 - **Everyday UI:** buttons, inputs, fields, checkboxes, switches, sliders, selects, dialogs, tabs, cards, tooltips and dropdown menus. Base UI owns complex form, focus and overlay behavior.
 - **Expressive blocks:** eighteen optional compositions, including party panels, quest briefs, dialogue, message logs, comparisons, result summaries, cut-ins and code blocks.
+- **Editable component motion:** typed poses, transitions, semantic states, provider profiles and internal slot overrides. Existing defaults remain intact. See the [motion guide](docs/MOTION.md).
 - **Independent motion:** DOM-free timelines, sequences, playback, interruptions and input helpers in `@k2x/evoker-core`, with zero runtime dependencies.
 - **A theme you can own:** light/dark appearance, density, semantic color tokens and theme inheritance through portals. No Tailwind setup is needed.
 - **Keyboard and motion preferences:** native editing and form participation, scoped playground navigation, reduced-motion support and real-browser regression checks.
 
-All 45 playground entries have dedicated, searchable documentation pages with live examples, code and API contracts. See the [motion guide](docs/MOTION.md), [block contracts](docs/EXPANDED_COMPONENTS.md) and [architecture](docs/ARCHITECTURE.md) for more detail.
+The front page presents six selected examples and one motion composition. The full catalog stays in searchable documentation with live examples, code and API contracts. [Motion Studio](https://k2x-lab.github.io/evoker/#/docs/motion-studio) edits component and part motion with typed exports. See the [motion guide](docs/MOTION.md), [block contracts](docs/EXPANDED_COMPONENTS.md) and [architecture](docs/ARCHITECTURE.md) for more detail.
 
 ## Try the playground
 
@@ -46,7 +47,7 @@ npm run dev
 Open the URL printed by Vite:
 
 - `/` opens **Evoker Blocks & Motion**, the standalone interactive front page.
-- `/#/docs` opens **documentation**, including installation, theming and every playground component.
+- `/#/docs` opens **documentation**, including installation, theming, Motion Studio and the full component catalog.
 
 The opening menu is keyboard-ready. Click a demo or Tab into it; arrows navigate, Enter/Space activates and Escape goes back. Native inputs, sliders, selects, nested menus and modal focus retain their own behavior.
 
@@ -77,8 +78,8 @@ For local development, build and install the tested archives:
 npm run package
 
 # In your React application; replace the path
-npm install /path/to/evoker/artifacts/npm/k2x-evoker-core-1.0.0.tgz \
-  /path/to/evoker/artifacts/npm/k2x-evoker-1.0.0.tgz
+npm install /path/to/evoker/artifacts/npm/k2x-evoker-core-1.1.0.tgz \
+  /path/to/evoker/artifacts/npm/k2x-evoker-1.1.0.tgz
 ```
 
 Packages include ESM, TypeScript declarations, styles, installation instructions and the MIT license. Import the stylesheet once in your application entry or root layout.

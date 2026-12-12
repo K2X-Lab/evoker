@@ -19,3 +19,7 @@ export * from './Toast.js';
 export * from './display.js';
 export * from './Pagination.js';
 export * from './MotionComponents.js';
+export { motionPresets, validateMotionConfig } from './component-motion.js';
+export type { MotionConfig, MotionTransition, MotionSlotOptions, MotionComponentProps, ComponentMotionProfile, ComponentMotionState } from './component-motion.js';
+export { motionCoverage } from './motion-coverage.js';
+export type { MotionComponentId, MotionSlotName } from './motion-coverage.js';

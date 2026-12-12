@@ -36,3 +36,16 @@ The package includes ESM, TypeScript declarations, CSS and the MIT license. It c
 ## Motion
 
 The root and `/motion` entries export `Motion`, `Presence`, `Stagger`, `Reveal`, `MotionText` and `CountUp`, together with the existing motion hooks, `Animated` and `Transition`. Motion components preserve refs, native attributes and reduced-motion preferences. The DOM-free engine remains in `@k2x/evoker-core`.
+
+## Editable motion
+
+Components and compound DOM parts accept `motionConfig` and typed `slotProps`. Keep existing defaults or configure entrance, exit, hover, focus, press and semantic states. Use `EvokerProvider motionConfig` for shared profiles. Internal slots accept className, style and motion overrides without adding DOM wrappers.
+
+```tsx
+import { Button, motionPresets } from '@k2x/evoker';
+
+<Button motionConfig={motionPresets.lift}
+  slotProps={{ label: { className: 'signal-label' } }}>Start</Button>;
+```
+
+[Motion Studio](https://k2x-lab.github.io/evoker/#/docs/motion-studio) provides live editing and typed exports. Read the [motion contract](https://github.com/K2X-Lab/evoker/blob/main/docs/MOTION.md) for precedence, lifecycle and reduced-motion behavior.

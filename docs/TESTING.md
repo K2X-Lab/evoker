@@ -53,7 +53,7 @@ The core suite covers deterministic motion, timelines, playback, interruption, i
 
 ## GitHub Pages
 
-The Pages workflow builds the app on Node.js 24 and uploads only `playground/dist`. Vite uses relative asset URLs, so the hash-based playground and documentation work under the `/evoker/` repository path. Production preview verification covers asset loading, all 45 catalog entries, the lazy documentation bundle, direct documentation reloads, the release installation command and mobile/desktop overflow. Deployment runs on pushes to `main` and through manual workflow dispatch.
+The Pages workflow builds the app on Node.js 24 and uploads only `playground/dist`. Vite uses relative asset URLs, so the hash-based playground and documentation work under the `/evoker/` repository path. Production preview verification covers asset loading, six curated examples and the complete documentation catalog, the lazy documentation bundle, direct documentation reloads, the release installation command and mobile/desktop overflow. Deployment runs on pushes to `main` and through manual workflow dispatch.
 
 ## Essentials regression cases
 
@@ -66,3 +66,9 @@ Every new documentation route receives the existing narrow-screen and 200% text 
 Motion fixtures control animation-frame timestamps to verify exact retargeting, delays, callback cancellation, Strict Mode cleanup, reduced motion, presence reversal/focus, keyed stagger ordering, valid inline text, numeric formatting and observer fallback/disconnection. The shared motion examples also receive all documentation and responsive checks.
 
 Package verification runs fresh consumers on React 18 and React 19. It compiles the exact essential and motion examples against installed archives, checks root and `/motion` declarations and exercises server rendering and invalid inputs. The registry mode verifies the intended release tag and version before installing from npm.
+
+## Component motion and Motion Studio
+
+Component motion fixtures verify unchanged defaults, provider/component precedence, false disabling, editable slots, additive authored transforms, retargeting, disabled interactions, native form values, ref replacement, popup entrance/exit ownership, Strict Mode, reduced motion, non-WAAPI fallback and cleanup. Tables retain native element nesting.
+
+Studio browser checks cover real previews, Evoker selectors, valid and invalid JSON, last-valid recovery, reset, custom easing exports and playback controls. Every documentation page, including Studio, receives narrow-screen and 200% text checks. Independent React 18 and React 19 consumers compile the same generated Studio exports, including custom bezier functions and typed slot settings.

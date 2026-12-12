@@ -1,3 +1,5 @@
+import { afterComponentMotion, componentMotion, motionForwardRef, motionPart } from './component-motion.js';
+import type { MotionComponentProps } from './component-motion.js';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Sequence, Timeline, fade, scale, slide, track } from '@k2x/evoker-core';
@@ -6,14 +8,14 @@ import { Menu } from './Menu.js';
 import type { MenuItem } from './Menu.js';
 import { useMotion } from './motion.js';
 
-export interface DateBadgeProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+export interface DateBadgeProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> , MotionComponentProps<'date-badge'> {
   /** ISO calendar date, interpreted without the browser's local timezone. */
   date: string;
   period?: string;
   phase?: 'new' | 'half' | 'full';
   locale?: string;
 }
-export function DateBadge({ date, period, phase, locale = 'en', className = '', ...props }: DateBadgeProps) {
+export const DateBadge = /* @__PURE__ */ componentMotion(function DateBadge({ date, period, phase, locale = 'en', className = '', ...props }: DateBadgeProps) {
   const parsed = new Date(`${date}T00:00:00Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
     throw new Error('DateBadge requires a valid YYYY-MM-DD calendar date.');
@@ -26,11 +28,11 @@ export function DateBadge({ date, period, phase, locale = 'en', className = '', 
     <span className="evoker-date-context" aria-hidden="true"><b>{format({ weekday: 'short' })}</b>{period && <span>{period}</span>}</span>
     {phase && <span aria-hidden="true" className={`evoker-moon evoker-moon--${phase}`} />}
   </time>;
-}
+}, 'date-badge');
 
-export interface RankChangeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> { label: string; value: number }
+export interface RankChangeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> , MotionComponentProps<'rank-change'> { label: string; value: number }
 /** Outgoing value, incoming value and ring have independent animation ownership. */
-export function RankChange({ label, value, className = '', ...props }: RankChangeProps) {
+export const RankChange = /* @__PURE__ */ componentMotion(function RankChange({ label, value, className = '', ...props }: RankChangeProps) {
   if (!Number.isFinite(value)) throw new Error('RankChange requires a finite value.');
   const previous = useRef(value);
   const [outgoing, setOutgoing] = useState<number | null>(null);
@@ -55,9 +57,9 @@ export function RankChange({ label, value, className = '', ...props }: RankChang
       <div ref={incomingMotion.ref}><output aria-label={label} aria-live="polite" aria-atomic="true">{value}</output></div>
     </div>
   </div>;
-}
+}, 'rank-change');
 
-export interface DialogueProps extends Omit<HTMLAttributes<HTMLElement>, 'onSelect' | 'title'> {
+export interface DialogueProps extends Omit<HTMLAttributes<HTMLElement>, 'onSelect' | 'title'> , MotionComponentProps<'dialogue'> {
   speaker: string;
   portrait?: ReactNode;
   choices?: readonly MenuItem[];
@@ -66,7 +68,7 @@ export interface DialogueProps extends Omit<HTMLAttributes<HTMLElement>, 'onSele
   advanceLabel?: string;
 }
 /** Message, speaker label, portrait, advance action and choices stay independently composable. */
-export function Dialogue({ speaker, portrait, choices = [], onChoose, onAdvance, advanceLabel = 'Continue dialogue', children, className = '', ...props }: DialogueProps) {
+export const Dialogue = /* @__PURE__ */ componentMotion(function Dialogue({ speaker, portrait, choices = [], onChoose, onAdvance, advanceLabel = 'Continue dialogue', children, className = '', ...props }: DialogueProps) {
   return <article {...props} className={`evoker-dialogue ${className}`} aria-label={`${speaker} dialogue`}>
     {portrait && <div className="evoker-dialogue-portrait">{portrait}</div>}
     <div className="evoker-dialogue-message"><h3 className="evoker-dialogue-speaker">{speaker}</h3><div className="evoker-dialogue-body" aria-live="polite">{children}</div>
@@ -74,28 +76,31 @@ export function Dialogue({ speaker, portrait, choices = [], onChoose, onAdvance,
     </div>
     {choices.length > 0 && <div className="evoker-dialogue-choices"><Menu aria-label={`Choices for ${speaker}`} items={choices} duration={180} stagger={24} onSelect={item => onChoose?.(item.id)} /></div>}
   </article>;
-}
+}, 'dialogue');
 
-export interface CutInProps extends HTMLAttributes<HTMLDivElement> {
+export interface CutInProps extends HTMLAttributes<HTMLDivElement> , MotionComponentProps<'cut-in'> {
   show: boolean;
   duration?: number;
   onExited?: () => void;
 }
 /** Authored independent-axis motion, informed by the recovered RenderTransform binding. */
-export function CutIn({ show, duration = 150, onExited, children, className = '', ...props }: CutInProps) {
+export const CutIn = /* @__PURE__ */ componentMotion(function CutIn({ show, duration = 150, onExited, children, className = '', ...props }: CutInProps) {
   const { ref, play, player } = useMotion();
   const [present, setPresent] = useState(show);
+  const latestShow = useRef(show); latestShow.current = show;
+  const generation = useRef(0);
   const finished = useRef(onExited);
   finished.current = onExited;
   useLayoutEffect(() => { if (show) setPresent(true); }, [show]);
   useLayoutEffect(() => {
+    const run = ++generation.current;
     if (!present) return;
     play(new Timeline({ duration, tracks: [
       track('scaleX', [{ time: 0, value: show ? .03 : 1 }, { time: duration * .55, value: show ? .8 : 1.3, easing: 'easeOut' }, { time: duration, value: show ? 1 : 0, easing: 'easeOut' }]),
       track('scaleY', [{ time: 0, value: show ? .9 : 1 }, { time: duration * .55, value: show ? .12 : .15, easing: 'easeOut' }, { time: duration, value: show ? 1 : 0, easing: 'easeOut' }]),
       track('opacity', [{ time: 0, value: show ? 0 : 1 }, { time: duration, value: show ? 1 : 0 }]),
-    ] }), { blend: 'crossfade', blendDuration: Math.min(60, duration), onFinished: () => { if (!show) { setPresent(false); finished.current?.(); } } });
-    return () => player.stop();
+    ] }), { blend: 'crossfade', blendDuration: Math.min(60, duration), onFinished: () => { if (!show && !latestShow.current) afterComponentMotion(ref.current, () => { if (generation.current === run && !latestShow.current) { setPresent(false); finished.current?.(); } }); } });
+    return () => { generation.current++; player.stop(); };
   }, [present, show, duration, play, player]);
-  return <div {...props} ref={ref} className={`evoker-cutin ${className}`} hidden={!present} aria-hidden={!show || undefined} {...(!show ? { inert: '' } : {})}>{present ? children : null}</div>;
-}
+  return <div {...props} ref={ref} className={`evoker-cutin ${className}`} hidden={!present} data-ending-style={!show && present ? '' : undefined} aria-hidden={!show || undefined} {...(!show ? { inert: '' } : {})}>{present ? children : null}</div>;
+}, 'cut-in');

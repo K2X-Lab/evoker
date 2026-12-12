@@ -1,3 +1,5 @@
+import { componentMotion, motionForwardRef, motionPart } from './component-motion.js';
+import type { MotionComponentProps } from './component-motion.js';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { FocusGroup, InputMapper, staggeredItem } from '@k2x/evoker-core';
@@ -10,14 +12,14 @@ export interface MenuItem {
   /** Kept separate from entrance and cursor transforms. */
   angle?: number; offset?: number; scale?: number;
 }
-export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect' | 'children'> {
+export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect' | 'children'> , MotionComponentProps<'menu'> {
   items: readonly MenuItem[];
   onSelect?: (item: MenuItem, index: number) => void;
   onActiveChange?: (item: MenuItem, index: number) => void;
   duration?: number; stagger?: number; distance?: number; easing?: EasingName | EasingFn;
   wrap?: boolean; bindings?: Record<string, string[]>; itemStyle?: CSSProperties;
 }
-function MenuRow({ item, index, active, duration, stagger, distance, easing, activate, focus, itemStyle }: {
+const MenuRow = /* @__PURE__ */ componentMotion(function MenuRow({ item, index, active, duration, stagger, distance, easing, activate, focus, itemStyle }: {
   item: MenuItem; index: number; active: boolean; duration: number; stagger: number; distance: number;
   easing: EasingName | EasingFn; activate: () => void; focus: () => void; itemStyle?: CSSProperties;
 }) {
@@ -34,10 +36,10 @@ function MenuRow({ item, index, active, duration, stagger, distance, easing, act
       </button>
     </div>
   </div>;
-}
+}, 'menu.row');
 
 /** Stable ids preserve focus across reorder; disabled rows are skipped. */
-export function Menu({ items, onSelect, onActiveChange, duration = 320, stagger = 32, distance = 40,
+export const Menu = /* @__PURE__ */ componentMotion(function Menu({ items, onSelect, onActiveChange, duration = 320, stagger = 32, distance = 40,
   easing = 'easeOut', wrap = true, bindings, itemStyle, onKeyDown, className = '', ...props }: MenuProps) {
   const [activeId, setActiveId] = useState<string | undefined>(() => items.find(item => !item.disabled)?.id);
   const enabled = items.filter(item => !item.disabled);
@@ -87,4 +89,4 @@ export function Menu({ items, onSelect, onActiveChange, duration = 320, stagger 
       duration={duration} stagger={stagger} distance={distance} easing={easing} itemStyle={itemStyle}
       focus={() => selectFocus(item)} activate={() => { selectFocus(item); onSelect?.(item, index); }} />)}
   </div>;
-}
+}, 'menu');

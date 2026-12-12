@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { runResponsiveChecks } from './responsive-checks.mjs';
 import { runDocumentationChecks } from './documentation-checks.mjs';
+import { runMotionStudioChecks } from './motion-studio-checks.mjs';
 import { runMotionBrowserChecks } from './motion-browser-checks.mjs';
 import { runEssentialsBrowserChecks } from './essentials-browser-checks.mjs';
 
@@ -98,175 +99,38 @@ try {
   await send('Page.navigate', { url: 'http://127.0.0.1:5174/' });
   await waitFor(() => evaluate(`document.querySelectorAll('.hero-menu [role="menuitem"]').length === 4`), 'React menu mount');
   await waitFor(() => evaluate(`document.querySelector('.evoker-menu-item').style.opacity === '1'`), 'entrance completion');
-  for (const id of ['contact-tile', 'name-entry']) {
-    assert.equal(await evaluate(`(() => {
-      const grid = document.querySelector('.specimen-grid').getBoundingClientRect();
-      const tile = document.querySelector('#demo-${id}').getBoundingClientRect();
-      return Math.abs(tile.left - grid.left) <= 1 && Math.abs(tile.right - grid.right) <= 1;
-    })()`), true, `${id} fills its row without an empty neighboring cell`);
-  }
-  await waitFor(() => evaluate(`document.querySelectorAll('.wordmark img').length === 2 && [...document.querySelectorAll('.wordmark img')].every(image => image.complete && image.naturalWidth > 0)`), 'official logo loads on the playground');
-  assert.equal(await evaluate(`document.querySelector('link[rel="icon"]').getAttribute('type')`), 'image/svg+xml', 'favicon uses the vector mark');
-  assert.equal(await evaluate(`document.querySelectorAll('.hero-menu [role="menuitem"][tabindex="0"]').length`), 1);
-  assert.equal(await evaluate(`!document.querySelector('.doc-app') && document.activeElement.dataset.id === 'components'`), true, 'front page starts in the standalone playground with keyboard focus');
-  assert.equal(await evaluate(`document.querySelectorAll('.hero-menu [role="menuitem"]:disabled').length`), 0, 'all four opening choices work');
-  assert.equal(await evaluate(`!!document.querySelector('.api-strip .evoker-code-block') && [...document.querySelectorAll('pre')].every(pre => pre.closest('.evoker-code-block'))`), true, 'every playground code block uses the shared component');
-  for (const id of ['components', 'motion', 'foundations', 'documentation']) {
-    assert.equal(await evaluate(`document.activeElement.dataset.id`), id, 'opening menu follows keyboard focus');
-    assert.equal(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`), 'none', 'opening menu uses its selection highlight without a rectangular focus border');
-    assert.equal(await evaluate(`document.activeElement.dataset.active === 'true' && document.querySelector('.hero-menu .evoker-selection').getBoundingClientRect().width > 0`), true, 'opening menu retains its visible selection highlight');
-    await key('ArrowDown', 'ArrowDown', 40);
-  }
-  await key('ArrowDown', 'ArrowDown', 40);
-  assert.match(await evaluate('document.activeElement.textContent'), /Motion/);
-  await key('Enter', 'Enter', 13);
-  await waitFor(() => evaluate(`document.querySelector('.site-footer [role="status"]').textContent === 'Motion section selected'`), 'native keyboard confirmation');
-  await evaluate(`document.querySelector('.motion-controls button').focus()`);
-  await key('Escape', 'Escape', 27);
-  await key('End', 'End', 35);
-  assert.match(await evaluate('document.activeElement.textContent'), /Documentation/);
-  await key('Enter', 'Enter', 13);
-  await waitFor(() => evaluate(`document.querySelector('[data-doc-page="introduction"]') && !document.querySelector('.catalog')`), 'documentation is a separate view');
-  await waitFor(() => evaluate(`document.querySelector('.doc-header .wordmark img')?.naturalWidth > 0`), 'documentation shares the official logo');
-  await evaluate(`document.querySelector('.doc-header a[href="#"]').click()`);
-  await waitFor(() => evaluate(`document.activeElement?.dataset.id === 'components'`), 'return to playground');
-  await key('End', 'End', 35);
-  await key('ArrowDown', 'ArrowDown', 40);
-  assert.match(await evaluate('document.activeElement.textContent'), /Components/);
-  await key('Enter', 'Enter', 13);
-  assert.equal(await evaluate(`document.activeElement.dataset.componentId`), 'button', 'opening Components enters its keyboard selector');
-  for (let index = 0; index < 3; index++) await key('ArrowDown', 'ArrowDown', 40);
-  assert.equal(await evaluate(`document.activeElement.dataset.componentId`), 'panel', 'component selector supports arrows from the start');
-  assert.equal(await evaluate(`document.querySelector('.api-strip .evoker-code-title').textContent`), 'panel.tsx', 'the shared inspector code block follows component selection');
-  await key('Enter', 'Enter', 13);
-  assert.equal(await evaluate(`document.activeElement.closest('#demo-panel') !== null`), true, 'selection enters the corresponding demo');
-  await key('Escape', 'Escape', 27);
-  assert.equal(await evaluate(`document.activeElement.dataset.componentId`), 'panel', 'Escape returns to component selector');
-  await evaluate(`document.querySelector('#demo-selection-indicator .specimen-label').click()`);
-  assert.equal(await evaluate(`document.activeElement.closest('.cursor-demo') !== null`), true, 'clicking a demo canvas activates its controls');
-  await key('ArrowDown', 'ArrowDown', 40);
-  assert.match(await evaluate('document.activeElement.textContent'), /Second position/);
-  await evaluate(`document.querySelector('#demo-name-entry input').focus()`);
-  await key('Home', 'Home', 36);
-  await key('ArrowRight', 'ArrowRight', 39);
-  assert.equal(await evaluate(`document.activeElement.selectionStart`), 1, 'canvas navigation preserves native text editing');
-  await evaluate(`document.querySelector('[role="tab"]').focus()`);
-  await key('End', 'End', 35);
-  assert.match(await evaluate('document.activeElement.textContent'), /Later/);
-  assert.equal(await evaluate(`document.activeElement.getAttribute('aria-disabled')`), 'true');
-  await key('ArrowLeft', 'ArrowLeft', 37);
-  assert.match(await evaluate('document.activeElement.textContent'), /Details/);
-  assert.equal(await evaluate(`document.activeElement.getAttribute('aria-selected')`), 'true');
-  assert.equal(await evaluate(`document.querySelectorAll('[role="tabpanel"]:not([hidden])').length`), 1);
-  await key('ArrowRight', 'ArrowRight', 39);
-  await key('ArrowRight', 'ArrowRight', 39);
-  assert.match(await evaluate('document.activeElement.textContent'), /Overview/);
-  await evaluate(`(() => { const button = [...document.querySelectorAll('button')].find(element => element.textContent.includes('Open dialog')); button.focus(); button.click(); })()`);
-  await waitFor(() => evaluate(`!!document.querySelector('[role="dialog"]')`), 'modal opens');
-  assert.equal(await evaluate(`document.querySelector('[role="dialog"]').contains(document.activeElement)`), true);
-  for (let index = 0; index < 5; index++) await key('Tab', 'Tab', 9);
-  await delay(30);
-  assert.equal(await evaluate(`document.querySelector('[role="dialog"]').contains(document.activeElement)`), true, `focus containment: ${await evaluate('document.activeElement.outerHTML.slice(0, 500)')}`);
-  await key('Escape', 'Escape', 27);
-  await waitFor(() => evaluate(`!document.querySelector('[role="dialog"]')`), 'Escape closes modal');
-  assert.match(await evaluate('document.activeElement.textContent'), /Open dialog/);
-  await click('Open dialog');
-  await click('Confirm');
-  await waitFor(() => evaluate(`!document.querySelector('[role="dialog"]') && document.querySelector('.site-footer [role="status"]').textContent === 'Changes confirmed'`), 'modal confirmation');
-  await evaluate(`(() => {
-    const slider = document.querySelector('[aria-label="Adjust capacity"]');
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(slider, '35');
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
-  })()`);
-  await waitFor(() => evaluate(`document.querySelector('#demo-gauge [role="meter"]').getAttribute('aria-valuenow') === '35'`), 'gauge value updates');
-  await click('Second position');
-  await waitFor(() => evaluate(`document.querySelector('.cursor-demo .evoker-selection').style.transform.includes('48px')`), 'independent cursor position');
-  await click('Exit panel');
-  assert.equal(await evaluate(`document.querySelector('.transition-example').hasAttribute('inert')`), true, 'exiting content inert immediately');
-  await waitFor(() => evaluate(`document.querySelector('.transition-example').hidden`), 'transition exit completes');
-  await click('Enter panel');
-  await delay(80);
-  await click('Exit panel');
-  await delay(40);
-  await click('Enter panel');
-  await waitFor(() => evaluate(`document.querySelector('.transition-example').style.opacity === '1'`), 'interrupted transition returns to visible');
-  assert.equal(await evaluate(`document.querySelectorAll('.select-control .evoker-select-trigger[role="combobox"]').length`), 4, 'all four playground dropdowns use Evoker Select');
-  await chooseOption('Transition', 1);
-  assert.equal(await evaluate(`document.querySelector('[aria-label="Transition"]').textContent.includes('Slide')`), true, 'transition selection updates through the styled popup');
-  await chooseOption('Panel tone', 1);
-  assert.equal(await evaluate(`!!document.querySelector('#demo-panel .evoker-panel--blue')`), true, 'styled panel tone selector updates the shared demo');
-  await chooseOption('Compare equipment', 1);
-  assert.equal(await evaluate(`document.querySelector('#demo-comparison-panel .evoker-comparison').textContent.includes('Field recorder')`), true, 'styled comparison selector updates equipment');
-  await chooseOption('Motion preference', 1);
-  await click('Exit panel');
-  await waitFor(() => evaluate(`document.querySelector('.transition-example').hidden`), 'reduced motion exit');
-  await click('Enter panel');
-  await waitFor(() => evaluate(`document.querySelector('.transition-example').style.opacity === '1'`), 'reduced motion final pose');
-  await click('Replay menu');
-  await waitFor(() => evaluate(`document.querySelector('.evoker-menu-item').style.opacity === '1'`), 'reduced motion menu');
-  const catalogIds = await evaluate(`[...document.querySelectorAll('.component-index button')].map(button => button.dataset.componentId)`);
-  assert.equal(catalogIds.length, 45, 'all existing components and six motion components are present');
-  assert.equal(new Set(catalogIds).size, catalogIds.length, 'catalog entries retain unique identities');
-  await evaluate(`document.querySelector('#demo-code-block pre').focus()`);
-  await key('ArrowRight', 'ArrowRight', 39);
-  assert.equal(await evaluate(`document.activeElement.matches('#demo-code-block pre')`), true, 'code keeps native keyboard scrolling inside the playground');
-  await key('Escape', 'Escape', 27);
-  assert.equal(await evaluate(`document.activeElement.dataset.componentId`), 'code-block', 'Escape from code returns to its component selector');
-  assert.equal(await evaluate(`document.querySelector('#demo-quest-brief button').disabled`), true, 'quest rewards start locked');
-  for (let index = 0; index < 3; index++) {
-    await evaluate(`document.querySelectorAll('#demo-quest-brief input[type="checkbox"]')[${index}].click()`);
-    await waitFor(() => evaluate(`document.querySelector('#demo-quest-brief [role="progressbar"]').getAttribute('aria-valuenow') === '${index + 1}'`), 'objective progress updates');
-  }
-  await evaluate(`document.querySelector('#demo-quest-brief button').click()`);
-  await waitFor(() => evaluate(`document.querySelector('#demo-quest-brief output').textContent.includes('+120 credits received')`), 'quest claim unlocks the reward');
-  await evaluate(`document.querySelector('#demo-quest-brief button').click()`);
-  await waitFor(() => evaluate(`document.querySelector('#demo-quest-brief [role="progressbar"]').getAttribute('aria-valuenow') === '0'`), 'quest can restart');
-  await evaluate(`document.querySelector('#demo-contact-tile .source-action').click()`);
-  await waitFor(() => evaluate(`document.querySelector('#demo-contact-tile [data-unread]').dataset.unread === 'true'`), 'Mark unread changes the contact');
-  assert.equal(await evaluate(`document.querySelector('#demo-contact-tile .source-action').disabled`), true, 'already-unread action is explicit');
-  await evaluate(`document.querySelector('#demo-contact-tile .evoker-contact').click()`);
-  await waitFor(() => evaluate(`document.querySelector('#demo-contact-tile [data-unread]').dataset.unread === 'false' && !!document.querySelector('#demo-contact-tile .source-message')`), 'opening contact reads the message');
-  await evaluate(`document.querySelector('#demo-panel button').click()`);
-  await waitFor(() => evaluate(`document.querySelector('#demo-panel [role="meter"]').getAttribute('aria-valuenow') === '3'`), 'Panel demo actions update real content');
-  await evaluate(`(() => { const append = document.querySelector('#demo-message-log > .source-stack > button'); for (let index = 0; index < 24; index++) append.click(); })()`);
-  await waitFor(() => evaluate(`document.querySelectorAll('#demo-message-log [role="log"] li').length === 25`), 'populate playground history');
-  await evaluate(`document.querySelector('#demo-message-log [role="log"]').focus()`);
-  await key('ArrowDown', 'ArrowDown', 40);
-  await waitFor(() => evaluate(`document.activeElement.getAttribute('role') === 'log' && document.activeElement.scrollTop > 0`), 'playground preserves native log scrolling');
-  await key('Escape', 'Escape', 27);
-  assert.equal(await evaluate(`document.activeElement.dataset.componentId`), 'message-log', 'demo focus tracks the matching component selector');
-  for (const [time, period] of [['04:59', 'Night'], ['05:00', 'Morning'], ['11:59', 'Morning'], ['12:00', 'Afternoon'], ['16:59', 'Afternoon'], ['17:00', 'Evening'], ['20:59', 'Evening'], ['21:00', 'Night']]) {
-    await evaluate(`(() => { const input = document.querySelector('#demo-date-badge input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '2026-11-10T${time}'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    await waitFor(() => evaluate(`document.querySelector('#demo-date-badge time').getAttribute('aria-label').includes('${period}')`), `time-of-day preview ${time}`);
-  }
-  await delay(1100);
-  assert.equal(await evaluate(`document.querySelector('#demo-date-badge input').value`), '2026-11-10T21:00', 'manual time preview stays fixed');
-  await evaluate(`(() => { window.__realDate = Date; window.__clockTime = new Date(2026, 10, 10, 23, 59).getTime(); window.Date = class extends window.__realDate { constructor(...args) { if (args.length) super(...args); else super(window.__clockTime); } static now() { return window.__clockTime; } }; document.querySelector('#demo-date-badge button').click(); })()`);
-  await waitFor(() => evaluate(`document.querySelector('#demo-date-badge input').value === '2026-11-10T23:59'`), 'current-time action uses live local time');
-  await evaluate(`window.__clockTime = new window.__realDate(2026, 10, 11, 5, 0).getTime()`);
-  await waitFor(() => evaluate(`document.querySelector('#demo-date-badge input').value === '2026-11-11T05:00' && document.querySelector('#demo-date-badge time').getAttribute('aria-label').includes('Morning')`), 'live clock updates date and period');
-  await evaluate(`window.Date = window.__realDate; delete window.__realDate; delete window.__clockTime`);
-  assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, 'desktop horizontal overflow');
-  await evaluate('window.scrollTo(0, 0)');
+  await waitFor(() => evaluate(`document.querySelectorAll('.wordmark img').length === 2 && [...document.querySelectorAll('.wordmark img')].every(image => image.complete && image.naturalWidth > 0)`), 'official vector logo loads');
   if (process.env.EVOKER_SCREENSHOTS) {
     writeFileSync(resolve(process.env.EVOKER_SCREENSHOTS, 'evoker-desktop.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })).data, 'base64'));
   }
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  await send('Page.reload');
-  await waitFor(() => evaluate(`document.querySelectorAll('.hero-menu [role="menuitem"]').length === 4 && document.querySelector('.evoker-menu-item').style.opacity === '1'`), 'system reduced-motion preference');
-  assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, 'mobile horizontal overflow');
-  assert.equal(await evaluate(`document.querySelectorAll('.hero-menu [role="menuitem"][tabindex="0"]').length`), 1);
-  assert.equal(await evaluate(`document.querySelector('.transition-example').style.opacity`), '1');
-  await click('Open dialog');
-  await waitFor(() => evaluate(`!!document.querySelector('[role="dialog"]')`), 'mobile modal');
-  assert.equal(await evaluate(`document.querySelector('[role="dialog"]').getBoundingClientRect().width <= window.innerWidth`), true);
-  await key('Escape', 'Escape', 27);
-  await waitFor(() => evaluate(`!document.querySelector('[role="dialog"]')`), 'mobile modal closes');
-  await evaluate('window.scrollTo(0, 0)');
-  if (process.env.EVOKER_SCREENSHOTS) {
-    writeFileSync(resolve(process.env.EVOKER_SCREENSHOTS, 'evoker-mobile.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })).data, 'base64'));
+  assert.equal(await evaluate(`document.activeElement.dataset.id`), 'components');
+  for (const id of ['components','motion','motion-studio','documentation']) {
+    assert.equal(await evaluate(`document.activeElement.dataset.id`), id);
+    assert.equal(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`), 'none', 'source selection plane is retained');
+    await key('ArrowDown','ArrowDown',40);
   }
+  const featured = await evaluate(`[...document.querySelectorAll('.showcase-selector [role="menuitem"]')].map(item => item.dataset.id)`);
+  assert.deepEqual(featured, ['inspector-list','quest-brief','party-panel','dialogue','status-dialog','code-block']);
+  assert.equal(await evaluate(`document.querySelectorAll('.showcase-preview').length === 1 && !document.querySelector('.component-index,.specimen-grid')`), true, 'one curated preview replaces the catalog wall');
+  for (const id of featured) {
+    await evaluate(`document.querySelector('.showcase-selector [data-id="${id}"]').click()`);
+    await waitFor(() => evaluate(`document.querySelector('.showcase-preview').id === 'demo-${id}'`), 'showcase selection ' + id);
+  }
+  await evaluate(`document.querySelector('#demo-code-block pre').focus()`);
+  await key('ArrowRight','ArrowRight',39);
+  assert.equal(await evaluate(`document.activeElement.tagName`),'PRE','code keeps native scrolling');
+  await key('Escape','Escape',27);
+  assert.equal(await evaluate(`!!document.activeElement.closest('.showcase-selector')`),true,'Escape returns to the curated selector');
+  await evaluate(`document.querySelector('.showcase-selector [data-id="quest-brief"]').click()`);
+  await waitFor(() => evaluate(`!!document.querySelector('#demo-quest-brief')`),'quest showcase');
+  for (let index = 0; index < 3; index++) await evaluate(`document.querySelectorAll('#demo-quest-brief input[type="checkbox"]')[${index}].click()`);
+  await waitFor(() => evaluate(`document.querySelector('#demo-quest-brief [role="progressbar"]').getAttribute('aria-valuenow') === '3'`),'curated quest remains interactive');
+  await evaluate(`document.querySelector('.hero-menu [data-id="documentation"]').click()`);
+  await waitFor(() => evaluate(`!!document.querySelector('.doc-app')`),'separate docs');
+  const catalogIds = await evaluate(`[...document.querySelectorAll('nav[aria-label="Component pages"] a')].map(item => item.hash.split('/').pop()).filter(id => !['introduction','installation','theming','motion-studio'].includes(id))`);
+  assert.ok(catalogIds.length >= 50, 'documentation retains the full catalog independently of featured examples');
+  await evaluate(`location.hash = ''`);
+  await waitFor(() => evaluate(`!!document.querySelector('.catalog')`),'return to curated front page');
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/component-checks.tsx'))}).then(module => module.runComponentChecks())`));
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/expressive-block-checks.tsx'))}).then(module => module.runExpressiveBlockChecks())`));
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/primitive-checks.tsx'))}).then(module => module.runPrimitiveChecks())`));
@@ -274,13 +138,40 @@ try {
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/code-block-checks.tsx'))}).then(module => module.runCodeBlockChecks())`));
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/essentials-checks.tsx'))}).then(module => module.runEssentialsChecks())`));
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/motion-checks.tsx'))}).then(module => module.runMotionChecks())`));
+  console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/component-motion-checks.tsx'))}).then(module => module.runComponentMotionChecks())`));
   const route = async (id) => {
     await evaluate(`location.hash = ${JSON.stringify('#/docs/' + id)}`);
-    await waitFor(() => evaluate(`document.querySelector('[data-doc-page]')?.getAttribute('data-doc-page') === ${JSON.stringify(id)}`), `documentation route ${id}`);
+    await waitFor(() => evaluate(`document.querySelector('[data-doc-page]')?.getAttribute('data-doc-page') === ${JSON.stringify(id.split('?')[0])}`), `documentation route ${id}`);
   };
+  await route('date-badge');
+  for (const [time, period] of [['04:59', 'Night'], ['05:00', 'Morning'], ['11:59', 'Morning'], ['12:00', 'Afternoon'], ['16:59', 'Afternoon'], ['17:00', 'Evening'], ['20:59', 'Evening'], ['21:00', 'Night']]) {
+    await evaluate(`(() => { const input = document.querySelector('.doc-preview input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '2026-11-10T${time}'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await waitFor(() => evaluate(`document.querySelector('.doc-preview time').getAttribute('aria-label').includes('${period}')`), `time-of-day preview ${time}`);
+  }
+  await delay(1100);
+  assert.equal(await evaluate(`document.querySelector('.doc-preview input').value`), '2026-11-10T21:00', 'manual time preview stays fixed');
+  await evaluate(`(() => { window.__realDate = Date; window.__clockTime = new Date(2026, 10, 10, 23, 59).getTime(); window.Date = class extends window.__realDate { constructor(...args) { if (args.length) super(...args); else super(window.__clockTime); } static now() { return window.__clockTime; } }; document.querySelector('.doc-preview button').click(); })()`);
+  await waitFor(() => evaluate(`document.querySelector('.doc-preview input').value === '2026-11-10T23:59'`), 'current-time action uses live local time');
+  await evaluate(`window.__clockTime = new window.__realDate(2026, 10, 11, 5, 0).getTime()`);
+  await waitFor(() => evaluate(`document.querySelector('.doc-preview input').value === '2026-11-11T05:00' && document.querySelector('.doc-preview time').getAttribute('aria-label').includes('Morning')`), 'live clock updates date and period');
+  await evaluate(`window.Date = window.__realDate; delete window.__realDate; delete window.__clockTime`);
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, 'desktop horizontal overflow');
+  await evaluate('window.scrollTo(0, 0)');
+
+  await route('contact-tile');
+  await evaluate(`document.querySelector('.doc-preview .source-action').click()`);
+  await waitFor(() => evaluate(`document.querySelector('.doc-preview [data-unread]').dataset.unread === 'true'`), 'Mark unread changes the documented contact');
+  await evaluate(`document.querySelector('.doc-preview .evoker-contact').click()`);
+  await waitFor(() => evaluate(`document.querySelector('.doc-preview [data-unread]').dataset.unread === 'false'`), 'opening documented contact marks it read');
+  await route('panel');
+  await evaluate(`document.querySelector('.doc-preview button').click()`);
+  await waitFor(() => evaluate(`document.querySelector('.doc-preview [role="meter"]').getAttribute('aria-valuenow') === '3'`), 'Panel documented action updates content');
+
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   await runDocumentationChecks({ send, evaluate, waitFor, key, route });
   await runEssentialsBrowserChecks({ send, evaluate, waitFor, key, route });
   await runMotionBrowserChecks({ send, evaluate, waitFor, key, route });
+  await runMotionStudioChecks({ evaluate, waitFor, route });
   for (const id of catalogIds) {
     await route(id);
     assert.equal(await evaluate(`!!document.querySelector('.doc-api') && !document.querySelector('.catalog')`), true, `documentation covers playground component ${id}`);

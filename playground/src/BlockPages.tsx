@@ -1,6 +1,46 @@
 import type { Page } from './Documentation.js';
 import { ComparisonDemo, ContactDemo, CutInDemo, DateDemo, DialogueDemo, GaugeDemo, InspectorDemo, KeyHintDemo, MenuDemo, NameDemo, PanelDemo, QuestDemo, RankDemo, RecordDemo, SelectionDemo, SettingDemo, TransitionDemo, TutorialDemo } from './BlockDemos.js';
 
+export const inspectorPage: Page = { id: 'inspector-list', title: 'InspectorList', description: 'Select an item to inspect its details, then activate or equip it. Arrow keys and Home/End navigate enabled entries. Controlled selection remains separate from activation.', examples: [{ title: 'Inspect equipment', node: <InspectorDemo />, code: `import { useState } from 'react';
+import { InspectorList } from '@k2x/evoker/blocks';
+
+export function Equipment() {
+  const [value, setValue] = useState<string | null>('lens');
+  return <InspectorList label="Equipment" items={[
+    { id: 'lens', label: 'Signal lens', description: 'Inspect distant details.' },
+    { id: 'recorder', label: 'Field recorder' },
+  ]} value={value} onValueChange={setValue}
+    detail={item => <p>{item.description ?? item.label}</p>}
+    onActivate={item => console.log(item.id)} />;
+}` }], props: [['items / label / value / onValueChange / detail', 'Readonly items, accessible label, selected id or null, callback, detail renderer', 'Required'], ['onActivate / wrap / emptyMessage', 'Activation callback / loop enabled entries / empty-state text', '— / false / No entries available.']] };
+
+export const questPage: Page = { id: 'quest-brief', title: 'QuestBrief', description: 'A mission with tracked objectives, progress, a deadline and a reward. Check off objectives, then claim the reward. Applications own completion rules; simple string requirements remain supported.', examples: [{ title: 'Complete a mission', node: <QuestDemo />, code: `import { useState } from 'react';
+import { Button, QuestBrief } from '@k2x/evoker';
+
+export function Mission() {
+  const [requirements, setRequirements] = useState([
+    { id: 'inspect', label: 'Inspect the relay', completed: false },
+    { id: 'tune', label: 'Tune the receiver', completed: false },
+  ]);
+  const [claimed, setClaimed] = useState(false);
+  const ready = requirements.every(item => item.completed);
+  return <QuestBrief title="Catch the signal" requirements={requirements}
+    status={claimed ? 'Reward claimed' : ready ? 'Ready to claim' : 'In progress'}
+    onRequirementChange={claimed ? undefined : (id, completed) =>
+      setRequirements(items => items.map(item => item.id === id ? { ...item, completed } : item))}
+    reward={claimed ? 'Studio access unlocked' : 'Studio access'}
+    actions={<Button disabled={!ready || claimed} onClick={() => setClaimed(true)}>Claim reward</Button>} />;
+}` }], props: [['title / requirements', 'Title and readonly (string | QuestRequirement)[]', 'Required'], ['QuestRequirement', 'Stable id, label, optional completed boolean', 'completed: false'], ['onRequirementChange', '(id, completed) => void; enables controlled native checkboxes', 'Read-only'], ['status / deadline / reward / actions', 'Caller-owned status, due text, reward and action controls', 'Open / —'], ['progress', 'Structured requirements show completed count and a progressbar', 'Strings retain display-only behavior']] };
+
+export const dialoguePage: Page = { id: 'dialogue', title: 'Dialogue', description: 'Compose a speaker, portrait, message, advance action and keyboard choices. This is an inline article; it does not trap focus or reveal text automatically.', examples: [{ title: 'Choose your next move', node: <DialogueDemo />, code: `import { Dialogue } from '@k2x/evoker/blocks';
+
+<Dialogue speaker="Navigator" choices={[
+  { id: 'start', label: 'Start a session' },
+  { id: 'help', label: 'Explain the controls' },
+]} onChoose={id => console.log(id)} onAdvance={() => console.log('Next')}>
+  Where would you like to begin?
+</Dialogue>;` }], props: [['speaker / children', 'Speaker name and message content', 'Required / caller content'], ['portrait / choices / onChoose', 'Portrait slot / readonly MenuItem[] / (id) => void', '— / [] / —'], ['onAdvance / advanceLabel', 'Advance action / accessible label', '— / Continue dialogue']] };
+
 export const legacyBlockPages: Page[] = [
   { id: 'menu', title: 'Menu', description: 'A keyboard menu with independent entrance and cursor layers. Arrow keys, W/S, Home and End move focus; native Enter/Space and Z activate. Disabled rows are skipped.', examples: [{ title: 'Select an action', node: <MenuDemo />, code: `import { Menu } from '@k2x/evoker';
 
@@ -42,18 +82,7 @@ export function Reveal() {
 ];
 
 export const expressiveBlockPages: Page[] = [
-  { id: 'inspector-list', title: 'InspectorList', description: 'Select an item to inspect its details, then activate or equip it. Arrow keys and Home/End navigate enabled entries. Controlled selection remains separate from activation.', examples: [{ title: 'Inspect equipment', node: <InspectorDemo />, code: `import { useState } from 'react';
-import { InspectorList } from '@k2x/evoker/blocks';
-
-export function Equipment() {
-  const [value, setValue] = useState<string | null>('lens');
-  return <InspectorList label="Equipment" items={[
-    { id: 'lens', label: 'Signal lens', description: 'Inspect distant details.' },
-    { id: 'recorder', label: 'Field recorder' },
-  ]} value={value} onValueChange={setValue}
-    detail={item => <p>{item.description ?? item.label}</p>}
-    onActivate={item => console.log(item.id)} />;
-}` }], props: [['items / label / value / onValueChange / detail', 'Readonly items, accessible label, selected id or null, callback, detail renderer', 'Required'], ['onActivate / wrap / emptyMessage', 'Activation callback / loop enabled entries / empty-state text', '— / false / No entries available.']] },
+  inspectorPage,
   { id: 'comparison-panel', title: 'ComparisonPanel', description: 'Compare current and candidate values using signed differences, directional arrows and explicit Better/Worse/Unchanged text. Costs and weights can invert the improvement direction.', examples: [{ title: 'Compare equipment', node: <ComparisonDemo />, code: `import { ComparisonPanel } from '@k2x/evoker/blocks';
 
 <ComparisonPanel title="Compare" rows={[
@@ -69,23 +98,7 @@ export function Equipment() {
 
 <SettingRow label="Sound feedback" description="Play action feedback."
   control={attributes => <input {...attributes} type="checkbox" defaultChecked />} />;` }], props: [['label / description / control', 'Setting name, help text, and control(attributes) renderer', 'Required'], ['control attributes', 'id and aria-describedby; spread onto the native control', 'Generated associations']] },
-  { id: 'quest-brief', title: 'QuestBrief', description: 'A mission with tracked objectives, progress, a deadline and a reward. Check off objectives, then claim the reward. Applications own completion rules; simple string requirements remain supported.', examples: [{ title: 'Complete a mission', node: <QuestDemo />, code: `import { useState } from 'react';
-import { Button, QuestBrief } from '@k2x/evoker';
-
-export function Mission() {
-  const [requirements, setRequirements] = useState([
-    { id: 'inspect', label: 'Inspect the relay', completed: false },
-    { id: 'tune', label: 'Tune the receiver', completed: false },
-  ]);
-  const [claimed, setClaimed] = useState(false);
-  const ready = requirements.every(item => item.completed);
-  return <QuestBrief title="Catch the signal" requirements={requirements}
-    status={claimed ? 'Reward claimed' : ready ? 'Ready to claim' : 'In progress'}
-    onRequirementChange={claimed ? undefined : (id, completed) =>
-      setRequirements(items => items.map(item => item.id === id ? { ...item, completed } : item))}
-    reward={claimed ? 'Studio access unlocked' : 'Studio access'}
-    actions={<Button disabled={!ready || claimed} onClick={() => setClaimed(true)}>Claim reward</Button>} />;
-}` }], props: [['title / requirements', 'Title and readonly (string | QuestRequirement)[]', 'Required'], ['QuestRequirement', 'Stable id, label, optional completed boolean', 'completed: false'], ['onRequirementChange', '(id, completed) => void; enables controlled native checkboxes', 'Read-only'], ['status / deadline / reward / actions', 'Caller-owned status, due text, reward and action controls', 'Open / —'], ['progress', 'Structured requirements show completed count and a progressbar', 'Strings retain display-only behavior']] },
+  questPage,
   { id: 'date-badge', title: 'DateBadge', description: 'Separate date and time-of-day layers. This demo uses your local clock and updates live. Preview another date/time or return to current time. The reusable badge displays the date and period supplied by its caller.', examples: [{ title: 'Live local date and time', node: <DateDemo />, code: `import { useEffect, useState } from 'react';
 import { DateBadge } from '@k2x/evoker/blocks';
 
@@ -115,14 +128,7 @@ export function Contact() {
     <output aria-live="polite">{unread ? 'Unread message' : 'Message read'}</output>
   </>;
 }` }], props: [['label / summary', 'Contact name and message preview', 'Required'], ['unread / selected / avatar', 'Unread state / selection / decorative application-owned portrait', 'false / false / initial'], ['native button props', 'onClick opens caller-owned content; application updates read state', 'type: button']] },
-  { id: 'dialogue', title: 'Dialogue', description: 'Compose a speaker, portrait, message, advance action and keyboard choices. This is an inline article; it does not trap focus or reveal text automatically.', examples: [{ title: 'Choose your next move', node: <DialogueDemo />, code: `import { Dialogue } from '@k2x/evoker/blocks';
-
-<Dialogue speaker="Navigator" choices={[
-  { id: 'start', label: 'Start a session' },
-  { id: 'help', label: 'Explain the controls' },
-]} onChoose={id => console.log(id)} onAdvance={() => console.log('Next')}>
-  Where would you like to begin?
-</Dialogue>;` }], props: [['speaker / children', 'Speaker name and message content', 'Required / caller content'], ['portrait / choices / onChoose', 'Portrait slot / readonly MenuItem[] / (id) => void', '— / [] / —'], ['onAdvance / advanceLabel', 'Advance action / accessible label', '— / Continue dialogue']] },
+  dialoguePage,
   { id: 'name-entry', title: 'NameEntry', description: 'Native editing with help and an optional IME-safe Enter commit. Values are neither trimmed nor rewritten. Native input constraints remain active.', examples: [{ title: 'Save a callsign', node: <NameDemo />, code: `import { NameEntry } from '@k2x/evoker/blocks';
 
 <NameEntry label="Your callsign" defaultValue="Operator" maxLength={24} required
