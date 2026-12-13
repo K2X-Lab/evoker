@@ -92,11 +92,15 @@ try {
   const chooseOption = async (label, index) => {
     await evaluate(`(() => { const trigger = document.querySelector('[role="combobox"][aria-label=' + ${JSON.stringify(JSON.stringify(label))} + ']'); trigger.scrollIntoView({ block: 'center', behavior: 'instant' }); trigger.focus(); })()`);
     await key('Enter', 'Enter', 13);
-    await waitFor(() => evaluate(`!!document.querySelector('.evoker-select-content [role="option"]')`), `${label} opens Evoker Select`);
-    await key('Home', 'Home', 36);
-    for (let option = 0; option < index; option++) await key('ArrowDown', 'ArrowDown', 40);
+    const options = '.evoker-select-content[data-open] [role="option"]';
+    await waitFor(() => evaluate(`!!document.querySelector('${options}[data-highlighted]')`), `${label} opens with keyboard focus`);
+    for (let option = 0; option <= index; option++) {
+      if (option === 0) await key('Home', 'Home', 36);
+      else await key('ArrowDown', 'ArrowDown', 40);
+      await waitFor(() => evaluate(`document.querySelectorAll('${options}')[${option}]?.hasAttribute('data-highlighted')`), `${label} highlights option ${option}`);
+    }
     await key('Enter', 'Enter', 13);
-    await waitFor(() => evaluate(`document.querySelector('[role="combobox"][aria-label=' + ${JSON.stringify(JSON.stringify(label))} + ']').getAttribute('aria-expanded') === 'false'`), `${label} selection closes`);
+    await waitFor(() => evaluate(`document.activeElement.matches('[role="combobox"][aria-label=' + ${JSON.stringify(JSON.stringify(label))} + '][aria-expanded="false"]')`), `${label} selection closes`);
   };
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: 'http://127.0.0.1:5174/' });
@@ -418,5 +422,5 @@ try {
   const exits = [exited(server), exited(browser)];
   server.kill('SIGTERM'); browser.kill('SIGTERM');
   await Promise.all(exits);
-  rmSync(profile, { recursive: true, force: true });
+  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }
