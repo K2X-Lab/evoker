@@ -117,29 +117,39 @@ try {
   for (const [index, accent] of ['#51eefc', '#66f6ff', '#acff67', '#ffdae3', '#a3a3a3'].entries()) {
     await evaluate(`document.querySelectorAll('.palette-bar button')[${index}].click()`);
     await waitFor(() => evaluate(`document.querySelector('.palette-bar [aria-pressed="true"]').textContent === '${themeNames[index]}' &&
-      ['.rank-demo','.showcase-live','.curated-motion-stage'].every(selector =>
+      ['.hero','.showcase-live','.curated-motion-stage'].every(selector =>
         getComputedStyle(document.querySelector(selector)).getPropertyValue('--evoker-accent').trim() === '${accent}')`), 'live palette ' + themeNames[index]);
   }
-  await evaluate(`document.querySelector('.rank-demo button').click()`);
-  await waitFor(() => evaluate(`document.querySelector('.rank-demo output').textContent === '5' && document.querySelector('.rank-demo strong [aria-hidden]').textContent === '6,250'`), 'rank and points advance');
-  await evaluate(`document.querySelector('.curated-motion-controls input').click()`);
-  await waitFor(() => evaluate(`document.querySelector('.rank-demo .evoker-ripples').dataset.static === 'true'`), 'reduce motion across playground');
-  await evaluate(`document.querySelectorAll('.curated-motion-controls button')[1].click()`);
-  await waitFor(() => evaluate(`!document.querySelector('.curated-motion-stage .evoker-counter')`), 'exit results scene');
-  await evaluate(`document.querySelector('.curated-motion-controls button').click()`);
-  await waitFor(() => evaluate(`document.querySelectorAll('.curated-motion-stage .evoker-counter').length === 3`), 'replay restores results');
+  await waitFor(() => evaluate(`document.getAnimations().some(animation => animation.animationName === 'palette-wave')`), 'palette wipe starts');
+  await waitFor(() => evaluate(`!document.documentElement.matches(':active-view-transition')`), 'theme reveal complete');
+  for (const id of ['components', 'motion']) {
+    await evaluate(`document.querySelector('.hero-menu [data-id="${id}"]').click()`);
+    await waitFor(() => evaluate(`scrollY > 0 && document.getElementById('${id}').getBoundingClientRect().top > 30`), 'smooth travel to ' + id);
+    await waitFor(() => evaluate(`document.getElementById('${id}').getBoundingClientRect().top <= 26 && document.activeElement.closest('#${id}') !== null`), 'focus on ' + id);
+    const control = id === 'components' ? '.showcase-selector [role="menuitem"]' : '.curated-motion-controls button';
+    assert.equal(await evaluate(`document.activeElement.matches('${control}')`), true, 'focus lands on the live control');
+    await evaluate('window.scrollTo({top:0,behavior:"instant"})');
+  }
+  await evaluate(`document.querySelector('.curated-motion-controls input[type=checkbox]').click()`);
+  await waitFor(() => evaluate(`document.querySelector('.playground-theme').dataset.reducedMotion === 'true'`), 'reduce motion across playground');
   await evaluate(`document.querySelectorAll('.palette-bar button')[2].click()`);
+  assert.equal(await evaluate(`!document.documentElement.matches(':active-view-transition')`), true, 'reduced motion skips palette wipe');
+  for (const [width, height] of [[1280,720],[1920,1080],[2560,1440],[3440,1440],[390,844]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await waitFor(() => evaluate(`document.querySelector('.hero').offsetHeight === innerHeight && document.querySelector('.hero').offsetWidth === document.documentElement.clientWidth`), 'opening fills ' + width);
+  }
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   if (process.env.EVOKER_SCREENSHOTS) {
-    for (const [width, height] of [[1440,900],[1024,768],[820,1180],[768,1024],[390,844],[320,568]]) {
+    for (const [width, height] of [[1920,1080],[1440,900],[1024,768],[820,1180],[768,1024],[390,844],[320,568]]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
       await evaluate('window.scrollTo({top:0,behavior:"instant"}); new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
       writeFileSync(resolve(process.env.EVOKER_SCREENSHOTS, 'home-' + width + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
     }
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   }
-  await evaluate(`document.querySelector('.curated-motion-controls input').click(); document.querySelector('.palette-bar button').click()`);
+  await evaluate(`document.querySelector('.palette-bar button').click(); document.querySelector('.curated-motion-controls input[type=checkbox]').click()`);
   const featured = await evaluate(`[...document.querySelectorAll('.showcase-selector [role="menuitem"]')].map(item => item.dataset.id)`);
-  assert.deepEqual(featured, ['radial-menu','dialogue','party-panel','quest-brief','calendar','command-palette']);
+  assert.deepEqual(featured, ['dialogue','party-panel','quest-brief','calendar','command-palette']);
   assert.equal(await evaluate(`document.querySelectorAll('.showcase-preview').length === 1 && !document.querySelector('.component-index,.specimen-grid')`), true, 'one curated preview replaces the catalog wall');
   for (const id of featured) {
     await evaluate(`document.querySelector('.showcase-selector [data-id="${id}"]').click()`);
@@ -158,10 +168,16 @@ try {
   await waitFor(() => evaluate(`document.querySelector('#demo-quest-brief [role="progressbar"]').getAttribute('aria-valuenow') === '3'`),'curated quest remains interactive');
   await evaluate(`document.querySelector('.hero-menu [data-id="documentation"]').click()`);
   await waitFor(() => evaluate(`!!document.querySelector('.doc-app')`),'separate docs');
+  await waitFor(() => evaluate(`document.getAnimations().some(animation => animation.animationName === 'page-in')`), 'documentation slides in');
+  await waitFor(() => evaluate(`!document.documentElement.matches(':active-view-transition')`), 'documentation slide complete');
   const catalogIds = await evaluate(`[...document.querySelectorAll('nav[aria-label="Component pages"] a')].map(item => item.hash.split('/').pop()).filter(id => !['introduction','installation','theming','templates','motion-studio'].includes(id))`);
   assert.ok(catalogIds.length >= 50, 'documentation retains the full catalog independently of featured examples');
   await evaluate(`location.hash = ''`);
   await waitFor(() => evaluate(`!!document.querySelector('.catalog')`),'return to curated front page');
+  await evaluate(`document.querySelector('.hero-menu [data-id="motion-studio"]').click()`);
+  await waitFor(() => evaluate(`!!document.querySelector('[data-doc-page="motion-studio"]') && !document.documentElement.matches(':active-view-transition')`), 'studio slide complete');
+  await evaluate(`location.hash = ''`);
+  await waitFor(() => evaluate(`!!document.querySelector('.catalog')`),'return from studio');
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/component-checks.tsx'))}).then(module => module.runComponentChecks())`));
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/expressive-block-checks.tsx'))}).then(module => module.runExpressiveBlockChecks())`));
   console.log(await evaluate(`import('/@fs' + ${JSON.stringify(resolve(root, 'scripts/primitive-checks.tsx'))}).then(module => module.runPrimitiveChecks())`));

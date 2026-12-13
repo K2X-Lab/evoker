@@ -32,7 +32,7 @@ An **angular React component library** with original geometry and an engine-inde
 - **A theme you can own:** light/dark appearance, density, semantic color tokens and theme inheritance through portals. No Tailwind setup is needed.
 - **Keyboard and motion preferences:** native editing and form participation, scoped playground navigation, reduced-motion support and real-browser regression checks.
 
-The front page presents six selected examples and one motion composition. The full catalog stays in searchable documentation with live examples, code and API contracts. [Motion Studio](https://k2x-lab.github.io/evoker/#/docs/motion-studio) edits component and part motion with typed exports. See the [motion guide](docs/MOTION.md), [block contracts](docs/EXPANDED_COMPONENTS.md) and [architecture](docs/ARCHITECTURE.md) for more detail.
+The playground lets you switch between five themes, try five interactive examples and adjust the timing of a text reveal. The full catalog stays in searchable documentation with live examples, code and API contracts. [Motion Studio](https://k2x-lab.github.io/evoker/#/docs/motion-studio) edits component and part motion with typed exports. See the [motion guide](docs/MOTION.md), [block contracts](docs/EXPANDED_COMPONENTS.md) and [architecture](docs/ARCHITECTURE.md) for more detail.
 
 ## Try the playground
 

@@ -167,7 +167,7 @@ const gettingStarted = [
 ];
 const compactDocumentation = '(max-width: 60rem), (max-height: 32rem)';
 
-export function Documentation() {
+export function Documentation({ onReady }: { onReady?: () => void }) {
   const blockPages = [...legacyBlockPages, ...expressiveBlockPages, ...compositionPages, ...schedulePages];
   const shell = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -246,6 +246,7 @@ export function Documentation() {
       content.current?.focus({ preventScroll: true });
     }
   }, [pageId, title, section]);
+  useEffect(() => { onReady?.(); }, [onReady]);
   return <Theme ref={shell} appearance={appearance} density={density} reducedMotion={reduced} className="doc-app">
     <a className="skip" href="#doc-content" onClick={event => { event.preventDefault(); content.current?.focus(); }}>Skip to documentation</a>
     <header ref={header} className="doc-header"><BrandLink /><nav aria-label="Documentation"><a href="#/docs/button">Components</a><a href="#">Playground</a><a href="#/docs/theming">Theme</a></nav><Button variant="ghost" size="sm" aria-label="Toggle appearance" onClick={() => setAppearance(value => value === 'dark' ? 'light' : 'dark')}>{appearance === 'dark' ? 'Light' : 'Dark'}</Button></header>

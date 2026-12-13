@@ -16,7 +16,7 @@ GitHub Actions runs these same four commands on Node.js 24 for pull requests and
 ## Playground regression cases
 
 - Opening `/` shows the standalone Evoker Blocks & Motion playground and focuses its first menu option. All four opening options are enabled.
-- The five theme choices update the rank demo, showcase and mission results. Rank up advances the rank and point total. Reduce motion freezes the decorative ripples.
+- The five theme choices update the opening menu, showcase and text reveal. Reduce motion skips page and theme transitions.
 - Arrows navigate the opening menu and component selector. Enter enters the selected demo; Escape returns to its selector. Clicking a demo background focuses its controls. Text editing and native history scrolling retain their own keyboard behavior.
 - Every catalog entry has a documentation page with an API table. Documentation uses a separate view at `/#/docs`; direct URLs survive reload, legacy component URLs work, and browser Back/Forward switch between documentation and the playground.
 - Quest rewards remain locked until all three objectives are checked. Progress reflects each change, claiming announces the reward, and restarting resets progress. Public-component checks also prove caller-owned checkbox state, read-only structured objectives and compatibility with string requirements.
