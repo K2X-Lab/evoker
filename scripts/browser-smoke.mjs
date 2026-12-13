@@ -112,14 +112,42 @@ try {
     assert.equal(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`), 'none', 'source selection plane is retained');
     await key('ArrowDown','ArrowDown',40);
   }
+  const themeNames = await evaluate(`[...document.querySelectorAll('.palette-bar button')].map(button => button.textContent)`);
+  assert.deepEqual(themeNames, ['Reload', 'Midnight', 'Dark Hour', 'Crimson', 'Monochrome']);
+  for (const [index, accent] of ['#51eefc', '#66f6ff', '#acff67', '#ffdae3', '#a3a3a3'].entries()) {
+    await evaluate(`document.querySelectorAll('.palette-bar button')[${index}].click()`);
+    await waitFor(() => evaluate(`document.querySelector('.palette-bar [aria-pressed="true"]').textContent === '${themeNames[index]}' &&
+      ['.rank-demo','.showcase-live','.curated-motion-stage'].every(selector =>
+        getComputedStyle(document.querySelector(selector)).getPropertyValue('--evoker-accent').trim() === '${accent}')`), 'live palette ' + themeNames[index]);
+  }
+  await evaluate(`document.querySelector('.rank-demo button').click()`);
+  await waitFor(() => evaluate(`document.querySelector('.rank-demo output').textContent === '5' && document.querySelector('.rank-demo strong [aria-hidden]').textContent === '6,250'`), 'rank and points advance');
+  await evaluate(`document.querySelector('.curated-motion-controls input').click()`);
+  await waitFor(() => evaluate(`document.querySelector('.rank-demo .evoker-ripples').dataset.static === 'true'`), 'reduce motion across playground');
+  await evaluate(`document.querySelectorAll('.curated-motion-controls button')[1].click()`);
+  await waitFor(() => evaluate(`!document.querySelector('.curated-motion-stage .evoker-counter')`), 'exit results scene');
+  await evaluate(`document.querySelector('.curated-motion-controls button').click()`);
+  await waitFor(() => evaluate(`document.querySelectorAll('.curated-motion-stage .evoker-counter').length === 3`), 'replay restores results');
+  await evaluate(`document.querySelectorAll('.palette-bar button')[2].click()`);
+  if (process.env.EVOKER_SCREENSHOTS) {
+    for (const [width, height] of [[1440,900],[1024,768],[820,1180],[768,1024],[390,844],[320,568]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+      await evaluate('window.scrollTo({top:0,behavior:"instant"}); new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+      writeFileSync(resolve(process.env.EVOKER_SCREENSHOTS, 'home-' + width + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    }
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  }
+  await evaluate(`document.querySelector('.curated-motion-controls input').click(); document.querySelector('.palette-bar button').click()`);
   const featured = await evaluate(`[...document.querySelectorAll('.showcase-selector [role="menuitem"]')].map(item => item.dataset.id)`);
-  assert.deepEqual(featured, ['inspector-list','quest-brief','party-panel','dialogue','status-dialog','code-block']);
+  assert.deepEqual(featured, ['radial-menu','dialogue','party-panel','quest-brief','calendar','command-palette']);
   assert.equal(await evaluate(`document.querySelectorAll('.showcase-preview').length === 1 && !document.querySelector('.component-index,.specimen-grid')`), true, 'one curated preview replaces the catalog wall');
   for (const id of featured) {
     await evaluate(`document.querySelector('.showcase-selector [data-id="${id}"]').click()`);
     await waitFor(() => evaluate(`document.querySelector('.showcase-preview').id === 'demo-${id}'`), 'showcase selection ' + id);
   }
-  await evaluate(`document.querySelector('#demo-code-block pre').focus()`);
+  await evaluate(`document.querySelectorAll('.showcase-preview [role=tab]')[1].click()`);
+  await waitFor(() => evaluate(`!!document.querySelector('.showcase-preview pre')`), 'showcase code');
+  await evaluate(`document.querySelector('.showcase-preview pre').focus()`);
   await key('ArrowRight','ArrowRight',39);
   assert.equal(await evaluate(`document.activeElement.tagName`),'PRE','code keeps native scrolling');
   await key('Escape','Escape',27);

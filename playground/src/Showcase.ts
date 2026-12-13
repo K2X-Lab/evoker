@@ -1,6 +1,9 @@
-import { inspectorPage, questPage, dialoguePage } from './BlockPages.js';
-import { partyPage, statusPage } from './CompositionPages.js';
-import { codeBlockPage } from './CodeBlockPage.js';
+import { questPage, dialoguePage } from './BlockPages.js';
+import { partyPage } from './CompositionPages.js';
+import { schedulePages } from './SchedulePages.js';
 
 /** A curated front page; the full registry remains owned by documentation. */
-export const showcase = [inspectorPage, questPage, partyPage, dialoguePage, statusPage, codeBlockPage];
+const featured = (id: string) => schedulePages.find(page => page.id === id)!;
+export const showcase = [
+  featured('radial-menu'), dialoguePage, partyPage, questPage, featured('calendar'), featured('command-palette'),
+];
